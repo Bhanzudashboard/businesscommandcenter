@@ -1181,6 +1181,7 @@ function filterBar(o) {
   return `<div class="fbar">${o.type ? `<span class="fl">Teams</span>${seg('typeF', [['all', 'All'], ['RP', 'RP teams'], ['OTP', 'OTP teams']])}` : ''}
     ${o.prod ? `<span class="fl">Subject</span>${seg(K.prod, [['all', 'All'], ['Math', 'Math'], ['English', 'English'], ['Bundle', 'Math + English bundle']])}` : ''}
     ${o.sale ? `<span class="fl">Sales</span>${seg(K.sale, SALE_GROUPS)}` : ''}
+    ${o.rpotp ? `<span class="fl">Product</span>${seg(o.rpotp, [['all', 'RP + OTP'], ['RP', 'RP'], ['OTP', 'OTP']])}` : ''}
     ${o.ctry ? `<span class="fl">Country</span>${seg(K.ctry, [['all', 'US + CA'], ['US', 'US'], ['CA', 'CA']])}` : ''}${o.extra || ''}</div>`;
 }
 const filterNote = (p = '') => `${{ all: 'All subjects over Math demos', Math: 'Math, including bundles', English: 'standalone English only (bundles are in Math)', Bundle: 'Math + English bundles over Math demos' }[S[p + 'prod']]}${S.srcF !== 'all' ? ' · ' + (S.srcF.length === 1 ? S.srcF[0] : S.srcF.length + ' sources') : ''} · ${SALE_NOTE[S[p + 'sale']] || 'all sales'} · ${{ all: 'US and CA', US: 'US only', CA: 'CA only' }[S[p + 'ctry']]}`;
@@ -1499,10 +1500,10 @@ function periods() {
   const of = k => { if (k < a || k > b) return -1; for (let i = 0; i < list.length; i++) if (k <= list[i].to) return i; return -1; };
   return { a, b, days, weekly, list, of };
 }
-const rowKey = r => MO[r[0]] + '-' + pad2(r[1]);
+const rowKey = r => { const early = r.length >= 17 ? r[16] : r.length >= 13 ? r[12] : 0, k = MO[r[0]] + '-' + pad2(r[1]); return early && r[1] > 1 ? addDays(k, -1) : k; };   // before noon = the previous night; the 1st stays in its month
 let PER = null;   // periods for the view being drawn
 const mLabel = i => PER.list[i].label;
-Object.assign(S, { dfrom: null, dto: null, dpre: 'all', msale: 'all', mctry: 'all', mprod: 'Math', mm: 'smdc', mdim: 'eth', mF: 'all', rw: null, pst: 'active' });
+Object.assign(S, { dfrom: null, dto: null, dpre: 'all', msale: 'all', mrpo: 'all', mctry: 'all', mprod: 'Math', mm: 'smdc', mdim: 'eth', mF: 'all', rw: null, pst: 'active' });
 const MDIM = { eth: ['Ethnicity', 5, 9], source: ['Source', 6, 10], country: ['Country', 8, 12], grade: ['Grade', 9, 13], subj: ['Subject', 10, 14], team: ['RP / OTP', 11, 15], lead: ['Sale group', 4, 8] };
 function momFilter() {
   const r = role();
@@ -1521,6 +1522,7 @@ function momAgg(group) {
   const at = r => PER.of(rowKey(r));
   DATA.DM.forEach(r => { const p = at(r); if (p < 0 || !F(r) || (ci >= 0 && r[8] !== ci) || r[10] !== dsi || !okSrc(r[6])) return; const c = cell(group(r, 'd'), p); if (r[4]) c.smD++; if (okDemoG(r[4], S.msale)) c.d++; });
   DATA.EM.forEach(r => { const p = at(r), w = saleW(pi, r[6]); if (p < 0 || !w || !F(r) || (ci >= 0 && r[12] !== ci) || !okSrc(r[10])) return;
+    if (S.mrpo !== 'all' && V.team[r[15]] !== S.mrpo) return;   // RP / OTP filters the sales; demos stay all demos
     const c = cell(group(r, 'e'), p), un = r[4] * w, rv = r[5] * w, g = saleGrp(r[8], r[7]); if (g === 'sm') c.smu += un; if (!okSaleG(g, S.msale)) return;
     c.u += un; c.rev += rv; if (V.team[r[15]] === 'RP') c.rp += un; else c.otp += rv; });
   return out;
@@ -1569,14 +1571,14 @@ function vMoM() {
   const GN = { sm: 'Same month', pm: 'Previous month', rl: 'Rolling' };
   const bd = momAgg((x, t) => S.mdim === 'lead' ? (t === 'd' ? (x[4] ? GN.sm : GN.pm) : GN[saleGrp(x[8], x[7])]) : lab(t, x[t === 'd' ? di : ei]));
   const bdRows = Object.entries(bd).filter(([k, a]) => k !== 'Unknown' && sum(a.map(c => c.d)) >= 20).sort((x, y) => sum(y[1].map(c => c.d)) - sum(x[1].map(c => c.d)));
-  $('view').innerHTML = `${rangeBar}${filterBar({ prod: true, sale: true, ctry: true, keys: { sale: 'msale', ctry: 'mctry', prod: 'mprod' }, extra: mgrSel + tlFilter() + srcFilter() })}
+  $('view').innerHTML = `${rangeBar}${filterBar({ prod: true, sale: true, rpotp: 'mrpo', ctry: true, keys: { sale: 'msale', ctry: 'mctry', prod: 'mprod' }, extra: mgrSel + tlFilter() + srcFilter() })}
     <div class="kpis" style="margin-top:14px">${['d', 'u', 'smdc', r === 'ic' ? (typeOf(IC(meId())) === 'RP' ? 'rp' : 'otp') : 'dc2e'].map(kpi).join('')}</div>
     <section class="panel"><div class="ph"><h2>${r === 'ic' ? 'Your ' + unit + 's' : (PER.weekly ? 'Week by week' : 'Month by month')}</h2><p>${sd(PER.a)} – ${sd(PER.b)} · completed months come from the monthly snapshots</p></div><div class="pb">${momChart(tot)}<div style="margin-top:14px">${table}</div></div></section>
     ${compare}
     <section class="panel" style="margin-top:18px"><div class="ph"><h2>DC2E by segment, ${unit} by ${unit}</h2><p>Segments with at least 20 demos in the range</p></div><div class="pb">
       <div class="segs">${Object.entries(MDIM).map(([k, v]) => `<button class="${S.mdim === k ? 'on' : ''}" data-act="mdim" data-v="${k}">${v[0]}</button>`).join('')}</div>
       <div class="tw" style="margin-top:12px"><table><tr><th>${dl}</th>${PER.list.map((p, i) => `<th class="n">${mLabel(i)}</th>`).join('')}</tr>${bdRows.map(([k, a]) => `<tr><td>${esc(k)}</td>${a.map(c => { const v = c.d ? c.u / c.d : null; return `<td class="n" title="${c.d} demos, ${fmt1(c.u)} units">${c.d ? `${pct(v, 1)} <span class="note">· ${c.d}</span>` : '<span class="note">—</span>'}</td>`; }).join('')}</tr>`).join('') || '<tr><td class="note">Not enough demos for this filter.</td></tr>'}</table></div>
-      <p class="note" style="margin-top:8px">DC2E = units ÷ demos; the small number is demos in that period. Demos with no value recorded for this segment are left out. Changes marked /day compare periods of different length per day.</p></div></section>`;
+      <p class="note" style="margin-top:8px">DC2E = units ÷ demos; the small number is demos in that period.${S.mrpo !== 'all' ? ' RP / OTP picks the sales only: demos are all demos, so DC2E here is ' + S.mrpo + ' units per demo.' : ''} Demos with no value recorded for this segment are left out. Changes marked /day compare periods of different length per day.</p></div></section>`;
 }
 
 /* ════════════════ WEEKLY ROSTER (TL) ════════════════ */
