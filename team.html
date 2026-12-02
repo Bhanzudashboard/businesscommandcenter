@@ -982,9 +982,27 @@ function chrome() {
   $('simd').textContent = fmtDay(SHIFT); $('simt').textContent = fmtT(now());
   $('phoneBtn').classList.toggle('on', S.phone);
 }
+/* ── "Where to look tonight": Claude's insights for this person, written each evening from last night's data ── */
+let INS = { r: null, at: 0, busy: false };
+function aiCard(r) {
+  if (!r || !r.ok || !r.available || !r.headline) return '';
+  const items = (r.insights || []).map((x, i) => '<li style="margin:10px 0 0;padding-left:2px"><b>' + esc(x.title) + '</b>' + (x.evidence ? '<div class="note" style="margin-top:2px">' + esc(x.evidence) + '</div>' : '') + (x.action ? '<div style="margin-top:3px">→ ' + esc(x.action) + (x.owner ? ' <span class="note">· ' + esc(x.owner) + '</span>' : '') + '</div>' : '') + '</li>').join('');
+  return '<section class="panel ai-card" style="margin:18px 0;border:1px solid #cfc7f3;border-left:6px solid #6d5bd0;background:linear-gradient(180deg,#f4f1ff,#fff 70%)"><div class="pb" style="padding-top:16px">'
+    + '<h2 style="font-size:24px;margin:0;color:#4b3aa8;letter-spacing:-.01em">✦ Where to look tonight' + (r.proto ? ' <span style="font-size:12px;font-weight:500;color:#6b6290;background:#e9e4ff;border-radius:10px;padding:2px 8px;vertical-align:middle">sample text</span>' : '') + '</h2>'
+    + '<div style="font-size:17px;font-weight:600;margin:8px 0 0">' + esc(r.headline) + '</div>' + (items ? '<ol style="margin:4px 0 0;padding-left:20px">' + items + '</ol>' : '') + '</div></section>';
+}
+function aiInsert() {
+  if (!S.as) return;
+  const vs = (VIEWS[role()] || []).filter(v => !IS_LIVE || LIVE_VIEWS.has(v[0])); if (!vs.length || S.view !== vs[0][0]) return;
+  if (!INS.busy && (INS.who !== S.as || Date.now() - INS.at > 15 * 60000)) { INS.busy = true; const who = S.as; tapi('team.insights').then(r => { INS = { r, at: Date.now(), who, busy: false }; if (r && r.available) render(); }).catch(() => { INS.busy = false; }); }
+  const h = INS.who === S.as ? aiCard(INS.r) : ''; if (!h) return;
+  const card = S.view === 'shift' ? [...$('view').children].find(el => el.querySelector('[data-act="me"]')) : null;   // My shift: right below the clock card
+  if (card) card.insertAdjacentHTML('afterend', h); else $('view').insertAdjacentHTML('afterbegin', h);
+}
 function render() {
   chrome();
   ({ mom: vMoM, roster: vRoster, rosters: vRosters, people: vPeople, rules: vRules, fu: vFollow, shift: vShift, nums: vNums, board: vBoard, myatt: vMyAtt, now: vNow, att: vAtt, targets: vTargets, exc: vExc, hol: vHol })[S.view]();
+  aiInsert();
   S.sig = sig();
 }
 const sig = () => S.view + '|' + scope().map(ic => tonight(ic).st).join(',');
@@ -1057,8 +1075,9 @@ function meAct(x, m) {
   if (x === 'mode') { N.ev.push({ t, type: 'mode', mode: m }); toast(m === 'office' ? 'Switched to office. Your clock keeps running from your WFH start.' : 'Switched to working from home.'); }
   if (x === 'bs') N.ev.push({ t, type: 'bs' });
   if (x === 'be') N.ev.push({ t, type: 'be' });
+  if (x === 'out' && !m && !ic.isTL) { lfuGate().then(held => { if (!held) meAct('out', 'fuok'); }); return; }
   if (x === 'out') {
-    if (s.credited < RULES.SHIFT_MIN * MIN && !m) return modal('End your shift now?', `<p>You’ve done <b>${fmtDur(s.credited)}</b> of the 9-hour shift. Ending now records a short shift and emails ${ic.isTL ? `you and ${esc(mgrOf(ic).name)}` : `you, ${esc(TL(ic.tl).name)} and ${esc(mgrOf(ic).name)}`}.</p><div class="acts"><button class="big go" data-act="close">Keep working</button><button class="big stop" data-act="me" data-x="out" data-m="force">End shift anyway</button></div>`);
+    if (s.credited < RULES.SHIFT_MIN * MIN && (!m || m === 'fuok')) return modal('End your shift now?', `<p>You’ve done <b>${fmtDur(s.credited)}</b> of the 9-hour shift. Ending now records a short shift and emails ${ic.isTL ? `you and ${esc(mgrOf(ic).name)}` : `you, ${esc(TL(ic.tl).name)} and ${esc(mgrOf(ic).name)}`}.</p><div class="acts"><button class="big go" data-act="close">Keep working</button><button class="big stop" data-act="me" data-x="out" data-m="force">End shift anyway</button></div>`);
     closeModal(); if (s.onBreak) N.ev.push({ t, type: 'be' }); N.ev.push({ t, type: 'out' });
     if (s.credited >= RULES.SHIFT_MIN * MIN) setTimeout(confetti, 200);
   }
@@ -1381,24 +1400,119 @@ function fuBoardHtml(r) {
     + (od.length ? '<table><tr><th>Team member</th><th>Lead</th><th>Stage</th><th class="n">Missed</th></tr>' + od.map(x => '<tr><td>' + esc(x.sm) + '<div class="note">' + esc(x.tl) + '</div></td><td><button class="link" data-act="copy" data-v="' + esc(x.id) + '">' + esc(String(x.id).slice(0, 8)) + '…</button></td><td>' + esc(x.stage) + '</td><td class="n' + (x.missed > 1 ? ' bad' : '') + '">' + x.missed + ' night' + (x.missed === 1 ? '' : 's') + '</td></tr>').join('') + '</table>' : '<p class="note">Every lead that was due got an outcome.</p>') + '</div></section>';
   const smT = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>Who needs a nudge</h2><p>By team member, most overdue first</p></div><div class="pb tw"><table><tr><th>Team member</th><th>Team lead</th><th class="n">Open</th><th class="n">Due</th><th class="n">Updated</th><th class="n">Overdue</th><th class="n">Dead %</th><th class="n">Won → confirmed</th></tr>'
     + r.sms.filter(s => s.due || s.open).map(s => '<tr><td>' + esc(s.n) + '</td><td>' + esc(s.tl) + '</td><td class="n">' + s.open + '</td><td class="n">' + s.due + '</td><td class="n">' + s.updated + '</td><td class="n' + (s.overdue ? ' bad' : '') + '">' + s.overdue + '</td><td class="n">' + (s.deadPct == null ? '–' : s.deadPct + '%') + '</td><td class="n">' + (s.wonClaim ? s.wonClaim + ' → ' + s.wonOk : '–') + '</td></tr>').join('') + '</table></div></section>';
-  return head + kpis + mix + '<div class="fub2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px">' + age + over + '</div>' + smT;
+  return head + kpis + mix + fuSavedHtml(r.saved || [], r.byTL) + '<div class="fub2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px">' + age + over + '</div>' + smT;
+}
+function fuSavedHtml(saved, byTL) {
+  const f = S.fuOut || 'all', outs = ['all', 'Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'], C = { 'Follow-up': '#3b6ee8', 'Link sent': '#0f9f8f', 'May buy later': '#9aa3bd', 'Dead': '#e2674d', 'Won': '#178a4c' };
+  const leader = role() === 'mgr' || role() === 'admin', tl = leader ? S.fuTL || '' : '';
+  const pool = saved.filter(x => !tl || x.tl === tl), rows = pool.filter(x => f === 'all' || x.out === f), people = new Set(rows.map(x => x.sm)).size;
+  const chips = outs.map(o => '<button class="chip' + (f === o ? ' on' : '') + '" data-act="fuOut" data-v="' + o + '">' + (o === 'all' ? 'All' : o) + ' ' + (o === 'all' ? pool.length : pool.filter(x => x.out === o).length) + '</button>').join(' ');
+  const leads = '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">' + chips + '</div><div class="tw" style="max-height:480px;overflow:auto">'
+    + (rows.length ? '<table><tr><th>Team member</th>' + (tl ? '' : '<th>Team lead</th>') + '<th>Lead</th><th>Stage</th><th>Outcome</th><th>Next call</th><th>Note</th><th class="n">Saved</th></tr>' + rows.map(x => '<tr><td>' + esc(x.sm) + '</td>' + (tl ? '' : '<td>' + esc(x.tl) + '</td>') + '<td><button class="link" data-act="copy" data-v="' + esc(x.id) + '">' + esc(String(x.id).slice(0, 8)) + '…</button></td><td>' + esc(x.stage) + '</td><td><span style="color:' + (C[x.out] || '#888') + '">■</span> ' + esc(x.out) + '</td><td>' + esc(String(x.next || '').slice(5) || '–') + '</td><td style="max-width:260px;min-width:180px;white-space:normal">' + esc(x.note || '') + '</td><td class="n">' + esc(String(x.at || '').slice(11, 16)) + '</td></tr>').join('') + '</table>' : '<p class="note">Nothing saved' + (f === 'all' ? '' : ' as ' + esc(f)) + ' for this night.</p>') + '</div>';
+  if (!leader) return '<section class="panel" style="margin-top:18px"><div class="ph"><h2>' + rows.length + ' lead' + (rows.length === 1 ? '' : 's') + ' saved by ' + people + ' ' + (people === 1 ? 'person' : 'people') + '</h2><p>Everything your team picked for this night</p></div><div class="pb">' + leads + '</div></section>';
+  /* BMs and admins: one row per TL; click a TL to open the leads of that team */
+  const ppl = n => new Set(saved.filter(x => x.tl === n).map(x => x.sm)).size;
+  const tlRows = (byTL || []).map(g => '<tr' + (g.n === tl ? ' style="background:var(--tint,#eef3ff)"' : '') + '><td><button class="link" data-act="fuTL" data-v="' + esc(g.n) + '">' + esc(g.n) + (g.n === tl ? ' ▾' : ' ▸') + '</button></td><td class="n">' + ppl(g.n) + '</td><td class="n">' + g.due + '</td><td class="n">' + g.updated + '</td><td class="n' + (g.overdue ? ' bad' : '') + '">' + g.overdue + '</td>'
+    + ['Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'].map(o => '<td class="n">' + (g.out[o] || '–') + '</td>').join('') + '<td class="n">' + (g.deadPct == null ? '–' : g.deadPct + '%') + '</td></tr>').join('');
+  return '<section class="panel" style="margin-top:18px"><div class="ph"><h2>' + saved.length + ' leads saved across ' + (byTL || []).filter(g => g.updated).length + ' teams</h2><p>By TL · click a TL to see what their team picked, lead by lead</p></div><div class="pb"><div class="tw"><table><tr><th>Team lead</th><th class="n">People</th><th class="n">Due</th><th class="n">Updated</th><th class="n">Not updated</th>'
+    + ['Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'].map(o => '<th class="n"><span style="color:' + C[o] + '">■</span> ' + o + '</th>').join('') + '<th class="n">Dead %</th></tr>' + tlRows + '</table></div>'
+    + (tl ? '<h3 style="font-size:15px;margin:18px 0 0">' + esc(tl) + '’s team: ' + rows.length + ' lead' + (rows.length === 1 ? '' : 's') + ' by ' + people + ' ' + (people === 1 ? 'person' : 'people') + '</h3>' + leads : '') + '</div></section>';
 }
 function fuToggle() {
-  if (!IS_LIVE || role() === 'ic') return '';
-  const b = (v, l) => '<button class="chip' + ((S.fuTab || 'night') === v ? ' on' : '') + '" data-act="fuTab" data-v="' + v + '">' + l + '</button>';
-  return '<div style="display:flex;gap:8px;margin-bottom:14px">' + b('night', 'Follow-up tracker') + b('open', 'Open demos by stage') + '</div>';
+  const ic = role() === 'ic', cur = S.fuTab || (ic ? 'mine' : 'night');
+  const b = (v, l) => '<button class="chip' + (cur === v ? ' on' : '') + '" data-act="fuTab" data-v="' + v + '">' + l + '</button>';
+  return '<div style="display:flex;gap:8px;margin-bottom:14px">' + (ic ? b('mine', 'My follow-ups') : b('night', 'Follow-up tracker')) + b('open', 'Open demos by stage') + '</div>';
 }
 function vFuBoard() {
   const want = S.fuK || '';
-  if (!FUB.busy && (FUB.want !== want || Date.now() - FUB.at > 5 * 60000)) {
-    FUB.busy = true; tapi('team.fuBoard', want ? { k: want } : {}).then(r => { FUB = { r, at: Date.now(), want, busy: false }; if (S.view === 'fu' && (S.fuTab || 'night') === 'night') render(); });
+  if (!FUB.busy && (FUB.want !== want || FUB.who !== S.as || Date.now() - FUB.at > 5 * 60000)) {
+    FUB.busy = true; const who = S.as; tapi('team.fuBoard', want ? { k: want } : {}).then(r => { FUB = { r, at: Date.now(), want, who, busy: false }; if (S.view === 'fu' && (S.fuTab || 'night') === 'night') render(); });
   }
-  const r = FUB.want === want ? FUB.r : null;
+  const r = FUB.want === want && FUB.who === S.as ? FUB.r : null;
   $('view').innerHTML = fuToggle() + (!r ? '<p class="note">Loading follow-ups…</p>' : !r.ok || !r.available ? '<section class="panel"><div class="ph"><h2>Follow-ups are not available right now</h2><p>' + esc(r.message || 'Try again in a few minutes.') + '</p></div></section>' : fuBoardHtml(r))
     + '<p class="note" style="margin-top:12px">From the Follow Ups tab (what team members picked at log-out) and the US MASTER DB (stages and sales, refreshed every 15 minutes).</p>';
 }
+/* ── My follow-ups (team members): what you saved, and which leads come back on which night ── */
+let FUM = { r: null, at: 0, busy: false };
+function myFuHtml(m) {
+  if (!m || !m.ok) return '<section class="panel"><div class="ph"><h2>Your follow-ups are not available right now</h2><p>Try again in a few minutes.</p></div></section>';
+  const C = { 'Follow-up': '#3b6ee8', 'Link sent': '#0f9f8f', 'May buy later': '#9aa3bd', 'Dead': '#e2674d', 'Won': '#178a4c' };
+  const when = s => { const d = String(s || '').slice(0, 10); if (!d) return '–'; const n = Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse((m.k || d) + 'T00:00:00Z')) / 864e5);
+    return (n <= 0 ? 'Tonight' : n === 1 ? 'Tomorrow night' : fmtDay(d)) + (s.length > 11 ? ' · ' + s.slice(11, 16) : ''); };
+  const T = m.tonight || [], U = m.upcoming || [], S7 = (m.saved || []), wk = S7.filter(x => m.k && x.k > (function (k) { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - 7); return d.toISOString().slice(0, 10); })(m.k));
+  const kpi = (lab, big, small, neg) => '<div class="kpi' + (neg ? ' neg' : '') + '"><span>' + lab + '</span><b>' + big + '</b><small>' + small + '</small></div>';
+  const lead = id => '<button class="link" data-act="copy" data-v="' + esc(id) + '">' + esc(String(id).slice(0, 8)) + '…</button>';
+  const dot = o => '<span style="color:' + (C[o] || '#888') + '">■</span> ' + esc(o);
+  const tonight = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>' + (T.length ? T.length + ' lead' + (T.length === 1 ? '' : 's') + ' to update tonight' : 'Nothing left to update tonight') + '</h2><p>Open leads from the last 7 nights that need an outcome before you end your shift</p></div><div class="pb">'
+    + (T.length ? '<div class="tw"><table><tr><th>Lead</th><th>Stage</th><th>Demo</th><th>Last time</th></tr>' + T.map(x => '<tr><td>' + lead(x.id) + '</td><td>' + esc(x.stage) + '</td><td>' + fmtDay(x.demoK) + '</td><td>' + (x.last ? dot(x.last.outcome) + (x.last.note ? '<div class="note">' + esc(x.last.note) + '</div>' : '') : '<span class="note">New</span>') + '</td></tr>').join('') + '</table></div><button class="btn" style="margin-top:12px" data-act="lfuMine">Update them now</button>' : '<p class="note">Every open lead has an outcome. New ones appear here after their demo.</p>') + '</div></section>';
+  const up = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>' + (U.length ? U.length + ' follow-up' + (U.length === 1 ? '' : 's') + ' coming up' : 'No follow-ups planned for later nights') + '</h2><p>Leads you asked to call again, in the order they come back</p></div><div class="pb">'
+    + (U.length ? '<div class="tw"><table><tr><th>Comes back</th><th>Lead</th><th>Stage</th><th>You picked</th><th>Your note</th></tr>' + U.map(x => '<tr><td>' + when(x.next) + '</td><td>' + lead(x.id) + '</td><td>' + esc(x.stage) + '</td><td>' + dot(x.out) + '</td><td style="white-space:normal;max-width:280px">' + esc(x.note || '') + '</td></tr>').join('') + '</table></div>' : '<p class="note">When you pick Follow-up, Link sent or May buy later, the lead shows here until its night comes.</p>') + '</div></section>';
+  const hist = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>What you saved</h2><p>The last 14 nights, newest first</p></div><div class="pb"><div class="tw" style="max-height:420px;overflow:auto">'
+    + (S7.length ? '<table><tr><th>Night</th><th>Lead</th><th>Stage</th><th>Outcome</th><th>Next call</th><th>Note</th></tr>' + S7.map(x => '<tr><td>' + fmtDay(x.k) + '</td><td>' + lead(x.id) + '</td><td>' + esc(x.stage) + '</td><td>' + dot(x.out) + '</td><td>' + esc(String(x.next || '').slice(5) || '–') + '</td><td style="white-space:normal;max-width:280px">' + esc(x.note || '') + '</td></tr>').join('') + '</table>' : '<p class="note">Nothing saved yet. Outcomes you pick at the end of your shift appear here.</p>') + '</div></div></section>';
+  return '<div class="kpis">' + kpi('To update tonight', T.length, 'before you end your shift', T.length > 0) + kpi('Coming up', U.length, 'planned calls on later nights')
+    + kpi('Saved in the last 7 nights', wk.length, wk.filter(x => x.out === 'Dead').length + ' marked Dead') + kpi('Marked Won', S7.filter(x => x.out === 'Won').length, 'in the last 14 nights') + '</div>' + tonight + up + hist;
+}
+function vFuMine() {
+  if (!FUM.busy && (FUM.who !== S.as || Date.now() - FUM.at > 2 * 60000)) { FUM.busy = true; const who = S.as; tapi('team.fuMine').then(r => { FUM = { r, at: Date.now(), who, busy: false }; if (S.view === 'fu') render(); }); }
+  $('view').innerHTML = fuToggle() + (FUM.r && FUM.who === S.as ? myFuHtml(FUM.r) : '<p class="note">Loading your follow-ups…</p>');
+}
+
+/* ── prototype mode only (no web app link): sample replies so every follow-up and insight screen can be tried ── */
+const PROTO_FU = { saved: {}, rows: [] };
+function protoApi(a, p) {
+  const FUQ = ['Payment Link Sent', 'AD Positive', 'AD Attempted', 'Demo Completed', 'AD-WIP'], OUTS = ['Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'];
+  const me = meP(), dk = d => MONTH + '-' + String(d).padStart(2, '0'), hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
+  const openOf = ic => (ic.d.F || []).filter(r => FUQ.includes(STG[r[2]])).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  const dueOf = ic => openOf(ic).filter(r => !PROTO_FU.saved[r[0]]).slice(0, 4).map((r, i) => ({ id: r[0], stage: STG[r[2]], demoK: dk(r[1]), grade: r[3], ctry: r[4], eth: r[5],
+    last: i === 0 ? { outcome: 'Follow-up', next: SHIFT + ' 21:00', shift: addDays(SHIFT, -1), note: 'Dad asked to call after 9 PM' } : null }));
+  const reply = x => Promise.resolve(Object.assign({ ok: true }, x));
+  if (a === 'team.fu') return reply({ available: true, due: me.isTL ? [] : dueOf(me) });
+  if (a === 'team.fuSave') { (p.items || []).forEach(it => { PROTO_FU.saved[it.id] = 1; const r = (me.d.F || []).find(x => x[0] === it.id) || [];
+      PROTO_FU.rows.unshift({ k: SHIFT, id: it.id, stage: STG[r[2]] || '', out: it.outcome, next: it.outcome === 'Follow-up' ? addDays(SHIFT, it.when === '2d' ? 2 : 1) + ' 21:00' : it.outcome === 'Link sent' ? addDays(SHIFT, 1) + ' 21:00' : it.outcome === 'May buy later' ? addDays(SHIFT, 3) + ' 21:00' : '', note: it.note || '', at: SHIFT + ' 23:59' }); });
+    FUM.at = 0; return reply({ saved: (p.items || []).length, due: 0 }); }
+  if (a === 'team.fuMine') { const F = openOf(me), past = (me.d.F || []).slice(0, 12).map((r, i) => ({ k: addDays(SHIFT, -1 - (i % 5)), id: r[0], stage: STG[r[2]] || 'Demo Completed', out: OUTS[hash(r[0]) % 5], next: '', note: i === 1 ? 'Mum wants to see the payment plan first' : '', at: '' }));
+    past.forEach(x => { if (x.out === 'Follow-up' || x.out === 'Link sent') x.next = addDays(x.k, 1) + ' 21:00'; });
+    return reply({ available: true, k: SHIFT, tonight: dueOf(me), saved: PROTO_FU.rows.concat(past), upcoming: F.slice(4, 6).map((r, i) => ({ id: r[0], stage: STG[r[2]], demoK: dk(r[1]), out: i ? 'May buy later' : 'Follow-up', next: addDays(SHIFT, i ? 3 : 1) + ' 21:00', note: i ? 'Paying after the 15th' : 'Call after 9 PM their time' })) }); }
+  if (a === 'team.fuBoard') {
+    const k = p.k || addDays(SHIFT, -1), people = scope().filter(ic => !ic.isTL), TLn = {}, sms = [], saved = [], overdue = [], out0 = () => ({ 'Follow-up': 0, 'Link sent': 0, 'May buy later': 0, 'Dead': 0, 'Won': 0 }), out = out0();
+    people.forEach(ic => { const op = openOf(ic), h = hash(ic.name + k), due = Math.min(op.length, 2 + h % 4), miss = h % 5 === 0 ? Math.min(due, 2) : 0, upd = due - miss, o = out0(), tln = TL(ic.tl) ? TL(ic.tl).name : 'No TL';
+      op.slice(0, upd).forEach((r, i) => { const x = OUTS[(h + i * 3) % 5]; o[x]++; out[x]++; saved.push({ sm: ic.name, tl: tln, id: r[0], stage: STG[r[2]], out: x, next: x === 'Follow-up' || x === 'Link sent' ? addDays(k, 1) + ' 21:00' : '', note: (h + i) % 4 === 0 ? 'Parent busy, asked for a call tomorrow' : '', at: addDays(k, 1) + ' 0' + (7 + (h % 2)) + ':' + String(10 + h % 49).slice(0, 2) }); });
+      op.slice(upd, due).forEach(r => overdue.push({ sm: ic.name, tl: tln, id: r[0], stage: STG[r[2]], from: k, missed: 1 + (h % 2) }));
+      sms.push({ n: ic.name, e: ic.email, tl: tln, open: op.length, due, updated: upd, overdue: miss, out: o, deadPct: upd ? Math.round(o.Dead / upd * 100) : null, wonClaim: o.Won, wonOk: Math.max(0, o.Won - (h % 2)) });
+      const g = TLn[tln] = TLn[tln] || { n: tln, due: 0, updated: 0, overdue: 0, out: out0() }; g.due += due; g.updated += upd; g.overdue += miss; OUTS.forEach(x => g.out[x] += o[x]); });
+    const byTL = Object.values(TLn).map(g => Object.assign(g, { deadPct: g.updated ? Math.round(g.out.Dead / g.updated * 100) : null })).sort((x, y) => y.overdue - x.overdue);
+    const tot = { due: 0, updated: 0, overdue: 0 }; byTL.forEach(g => { tot.due += g.due; tot.updated += g.updated; tot.overdue += g.overdue; });
+    Object.assign(tot, { pay: saved.filter(x => x.out === 'Link sent').length, payOldest: 3, wonClaim: out.Won, wonOk: sms.reduce((s, x) => s + x.wonOk, 0) });
+    sms.sort((x, y) => y.overdue - x.overdue || y.due - x.due); saved.sort((x, y) => (x.tl < y.tl ? -1 : 1) || (x.sm < y.sm ? -1 : 1));
+    const nights = []; for (let i = 0; i < 7; i++) nights.push(addDays(SHIFT, -i));
+    return reply({ available: true, k, nights, inProgress: k === SHIFT, tot, out, byTL, sms, saved, overdue, age: [9, 6, 3, 2, 1, 1, 0] });
+  }
+  if (a === 'team.insights') {
+    const r = role(), L = scope().filter(ic => !ic.isTL), first = n => String(n).split(' ')[0], top = L.slice().sort((x, y) => openOf(y).length - openOf(x).length)[0] || me;
+    const I = r === 'ic' ? { headline: 'Two payment links can close tonight', insights: [
+        { title: 'Your payment links are going cold', evidence: '2 links sent 3+ nights ago; most follow-up sales close within 2 nights of the demo', action: 'Call both before 1 AM and confirm the payment date', owner: 'You' },
+        { title: 'Non-Indian demos close at half your rate', evidence: 'You convert 18% of Non-Indian demos vs 36% of Indian demos this month (22 vs 31 demos)', action: 'Ask your TL to listen to one Non-Indian demo with you tonight', owner: 'You' },
+        { title: '1 lead marked Won has no sale yet', evidence: 'Marked Won on Monday; not found as a sale in the Master DB', action: 'Check the payment went through, or change the outcome', owner: 'You' }] }
+      : r === 'tl' ? { headline: first(top.name) + ' holds the most open leads on your team', insights: [
+        { title: first(top.name) + ' has the hottest pipeline', evidence: openOf(top).length + ' open leads at Payment Link Sent or AD Positive vs a team average of 3', action: 'Sit with ' + first(top.name) + ' for the first hour and close 2 of them', owner: 'You' },
+        { title: 'Non-Indian demos convert at half the rate', evidence: 'Team same-month DC2E 16% on Non-Indian vs 35% on Indian (81 vs 107 demos)', action: 'Run a 15-minute Non-Indian objection drill before the shift', owner: 'You' },
+        { title: '4 leads slipped through last night', evidence: '2 team members were auto clocked out with follow-ups open', action: 'Ask both to keep the Team page open and update before 9 h 45 m', owner: 'You' }] }
+      : r === 'mgr' ? (() => { const T = scopeTLs(), a = first((T[0] || {}).name || 'TL 1'), b = first((T[1] || T[0] || {}).name || 'TL 2'); return { headline: a + '’s team copes better with Non-Indian demos', insights: [
+        { title: a + '’s team converts Non-Indian demos best', evidence: a + '’s team: 31% Non-Indian DC2E on 40 demos vs 17% for ' + b + '’s team on 34', action: a + ' shares 2 recorded Non-Indian closes with ' + b + '’s team this week', owner: a },
+        { title: 'Follow-ups going cold in your teams', evidence: '119 of 168 open demo-completed leads are older than 7 nights', action: 'Each TL clears 10 stale leads per night this week', owner: 'All TLs' },
+        { title: b + ' has audited half the team', evidence: b + ' audited 3 of 6 this month vs ' + a + ' 5 of 5', action: b + ' audits the other 3 by Friday', owner: b }] }; })()
+      : { headline: 'Non-Indian demos are the leak; one team shows the fix', insights: [
+        { title: 'One team converts Non-Indian like Indian', evidence: 'Satyam’s team: 38.9% Non-Indian DC2E on 72 demos vs 22.8% for the floor', action: 'Satyam shares 2 recorded Non-Indian closes with all TLs this week', owner: 'Satyam' },
+        { title: 'Follow-ups going cold', evidence: '560 of 795 open demo-completed leads are older than 7 nights', action: 'Each TL clears 10 stale leads per night this week', owner: 'All TLs' },
+        { title: 'Two TLs left half their teams unaudited', evidence: 'Ishan audited 2 of 8 and Umar 3 of 6 this month vs 7 of 9 for Deepali', action: 'Ishan and Umar audit every team member by Friday', owner: 'Ishan, Umar' }] };
+    return reply(Object.assign({ available: true, shift: addDays(SHIFT, -1), proto: true }, I));
+  }
+  return reply({});
+}
 function vFollow() {
-  if (IS_LIVE && role() !== 'ic' && (S.fuTab || 'night') === 'night') return vFuBoard();
+  const fuTab = S.fuTab || (role() === 'ic' ? 'mine' : 'night');
+  if (role() !== 'ic' && fuTab === 'night') return vFuBoard();
+  if (role() === 'ic' && fuTab === 'mine') return vFuMine();
   const list = scope(), all = fuOf(list), mine = role() === 'ic';
   const byS = STG.map((s, i) => all.filter(x => x.r[2] === i));
   const hot = all.filter(x => x.r[2] <= 2);
@@ -1819,6 +1933,7 @@ let TSESSION = IS_LIVE ? tstore.get('team.session') : null, LAST_BOOT = 0;
 const DEVICE = (() => { if (!IS_LIVE) return ''; let d = tstore.get('team.device'); if (!d) { d = 'L-' + Math.random().toString(36).slice(2) + Date.now().toString(36); tstore.set('team.device', d); } return d; })();
 const pid = e => slug(String(e).split('@')[0]);
 async function tapi(action, payload = {}, tries = 0) {
+  if (!IS_LIVE) return protoApi(action, payload);
   try {
     const r = await fetch(LIVE.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, session: TSESSION, ...payload }) });
     const j = await r.json(); if (j && j.auth === false) tsignOut(true);
@@ -1963,7 +2078,7 @@ function meButtons(on, el) {   // lock every attendance button while a click is 
 /* ── Follow-ups (team members): before the shift ends, every open lead from the last 7 nights gets an outcome ── */
 const LFU_OUT = ['Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'];
 const LFU_WHEN = [['later', 'Later tonight'], ['next', 'Tomorrow night'], ['2d', 'In 2 nights']];
-let LFU = { due: [], sel: {}, end: false }, LFU_LIST = null, LFU_AT = 0;
+let LFU = { due: [], sel: {}, end: false }, LFU_LIST = null, LFU_AT = 0, LFU_WHO = '';
 function lfuItems(L) {
   const items = L.due.map(d => { const s = L.sel[d.id]; return s && s.outcome ? { id: d.id, outcome: s.outcome, when: s.outcome === 'Follow-up' ? s.when || 'next' : '' } : null; });
   return items.every(Boolean) ? items : null;
@@ -1977,12 +2092,23 @@ function lfuCard(d, i) {
     <div class="lfu-w"${s.outcome === 'Follow-up' ? '' : ' hidden'}><span class="note">Call again:</span> ${LFU_WHEN.map(([w, t]) => `<button class="chip${(s.when || 'next') === w ? ' on' : ''}" data-act="lfuWhen" data-i="${i}" data-w="${w}">${t}</button>`).join('')}</div>
     <input class="lfu-n" id="lfuN${i}" maxlength="200" placeholder="Note (optional)"></div>`;
 }
-function lfuOpen(due, end) {
+function lfuOpen(due, end, autoAt) {
   LFU = { due, sel: {}, end };
   const n = due.length;
-  modal(`${n} follow-up${n === 1 ? '' : 's'} to update`, `<p class="sub" style="margin-top:0">${end ? 'Before you end your shift, pick' : 'Pick'} what happened with each lead from the last 7 nights. A lead comes back on the night its follow-up is due.</p>
+  modal(`${n} follow-up${n === 1 ? '' : 's'} to update`, `${autoAt ? `<p class="sub" style="margin-top:0"><b>Your shift closes automatically at ${fmtT(autoAt)}.</b> Update these leads now: this keeps coming back until every lead has an outcome.</p>` : ''}<p class="sub" style="margin-top:0">${end ? 'Before you end your shift, pick' : 'Pick'} what happened with each lead from the last 7 nights. A lead comes back on the night its follow-up is due.</p>
     ${due.map(lfuCard).join('')}<div class="acts"><button class="big go" data-act="lfuSave" disabled>${end ? 'Save and end shift' : 'Save'}</button>${end ? '<button class="big ghost" data-act="close">Keep working</button>' : ''}</div>`);
 }
+/* last 15 minutes before the automatic clock-out: open the list on its own, and again every minute until nothing is due */
+let LFU_NAG = 0;
+async function lfuNag(t) {
+  if ((IS_LIVE && !TSESSION) || !S.as || role() !== 'ic' || $('overlay').innerHTML || t - LFU_NAG < 60000) return false;
+  const s = shiftOf(meP()), autoAt = s.inT ? s.inT + RULES.AUTO_OUT_MIN * MIN : 0;
+  if (!s.inT || s.outT || t < autoAt - 15 * MIN) return false;
+  LFU_NAG = t; const r = await tapi('team.fu');
+  if (!r || !r.ok || !r.due || !r.due.length || $('overlay').innerHTML) return false;
+  lfuOpen(r.due, false, autoAt); return true;
+}
+setInterval(() => { lfuNag(now()); }, 20000);
 /* true = the list is open and the shift must not end yet */
 async function lfuGate() {
   if (meP().isTL) return false;
@@ -2002,15 +2128,15 @@ async function lfuSave(el) {
   items.forEach((it, i) => { const n = document.getElementById('lfuN' + i); it.note = n ? String(n.value || '').trim() : ''; });
   el.disabled = true; const r = await tapi('team.fuSave', { items }); el.disabled = false;
   if (!r || !r.ok) return toast((r && r.message) || 'That didn’t save. Try again.');
-  closeModal(); LFU_AT = 0; LFU_LIST = null;
+  closeModal(); LFU_AT = 0; LFU_LIST = null; FUM.at = 0;
   toast(`Saved ${r.saved} follow-up${r.saved === 1 ? '' : 's'}.`);
-  if (LFU.end) return liveMe('out', 'fuok');
+  if (LFU.end) return IS_LIVE ? liveMe('out', 'fuok') : meAct('out', 'fuok');
   render();
 }
 /* the shift card's "follow-ups tonight" panel (loads in the background, at most every 5 minutes) */
 function lfuPanel(ic, st) {
-  if (!IS_LIVE || ic.isTL || !['working', 'break', 'overrun'].includes(st)) return '';
-  if (Date.now() - LFU_AT > 5 * 60000) { LFU_AT = Date.now(); tapi('team.fu').then(r => { if (r && r.ok && r.available) { LFU_LIST = r.due; render(); } }); }
+  if (ic.isTL || !['working', 'break', 'overrun'].includes(st)) return '';
+  if (LFU_WHO !== S.as || Date.now() - LFU_AT > 5 * 60000) { LFU_AT = Date.now(); LFU_WHO = S.as; LFU_LIST = null; tapi('team.fu').then(r => { if (r && r.ok && r.available) { LFU_LIST = r.due; render(); } }); }
   const L = LFU_LIST; if (!L) return '';
   if (!L.length) return `<section class="panel" style="margin-top:18px"><div class="ph"><h2>Follow-ups: all done for tonight</h2><p>Every open lead from the last 7 nights has an outcome.</p></div></section>`;
   const t = Date.now(), over = L.filter(d => d.last && d.last.next && T2(d.last.next) < t).length, pay = L.filter(d => d.stage === 'Payment Link Sent' || (d.last && d.last.outcome === 'Link sent')).length;
@@ -2085,7 +2211,10 @@ if (IS_LIVE) document.addEventListener('click', async ev => {
       if (a === 'lfuPick') c.outcome = el.dataset.o; else c.when = el.dataset.w; return lfuMark(i); }
     case 'lfuSave': stop(); return lfuSave(el);
     case 'fuTab': stop(); S.fuTab = el.dataset.v; return render();
+    case 'fuOut': stop(); S.fuOut = el.dataset.v; return render();
+    case 'fuTL': stop(); S.fuTL = S.fuTL === el.dataset.v ? '' : el.dataset.v; return render();
     case 'lfuList': stop(); return LFU_LIST && LFU_LIST.length ? lfuOpen(LFU_LIST, false) : null;
+    case 'lfuMine': stop(); return FUM.r && FUM.r.tonight && FUM.r.tonight.length ? lfuOpen(FUM.r.tonight, false) : null;
     case 'fixIn': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, mode: $('cm').value }), 'Clocked in.');
     case 'fixTimes': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, clockOut: $('co').value }), 'Times saved.');
     case 'rday': { stop(); const who = P(el.dataset.id), k = el.dataset.k, v = $('rv').value;
@@ -2308,6 +2437,13 @@ document.addEventListener('click', ev => {
     case 'ff': FF += +el.dataset.m * MIN; toast(`Night moved forward ${el.dataset.m >= 60 ? el.dataset.m / 60 + ' h' : el.dataset.m + ' min'}: it’s now ${fmtT(now())}.`); tick(); render(); break;
     case 'phone': S.phone = !S.phone; render(); toast(S.phone ? 'Simulating a phone: breaks are blocked.' : 'Back to laptop.'); break;
     case 'me': meAct(el.dataset.x, el.dataset.m); break;
+    case 'lfuPick': case 'lfuWhen': { const i = +el.dataset.i, id = LFU.due[i].id, c = LFU.sel[id] || (LFU.sel[id] = {}); if (el.dataset.act === 'lfuPick') c.outcome = el.dataset.o; else c.when = el.dataset.w; lfuMark(i); break; }
+    case 'lfuSave': lfuSave(el); break;
+    case 'lfuList': if (LFU_LIST && LFU_LIST.length) lfuOpen(LFU_LIST, false); break;
+    case 'lfuMine': if (FUM.r && FUM.r.tonight && FUM.r.tonight.length) lfuOpen(FUM.r.tonight, false); break;
+    case 'fuTab': S.fuTab = el.dataset.v; render(); break;
+    case 'fuOut': S.fuOut = el.dataset.v; render(); break;
+    case 'fuTL': S.fuTL = S.fuTL === el.dataset.v ? '' : el.dataset.v; render(); break;
     case 'dim': S.dim = el.dataset.v; render(); break;
     case 'lb': S.lb = el.dataset.v; render(); break;
     case 'ic': icDrawer(el.dataset.id); break;
