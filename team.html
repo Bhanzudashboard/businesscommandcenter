@@ -182,6 +182,11 @@ textarea.inp{min-height:62px;resize:vertical}
 .chip.on{border-color:var(--pos);background:var(--pos-bg);color:var(--ink)}
 .chip.on::before{background:var(--pos);border-color:var(--pos);box-shadow:inset 0 0 0 3px var(--pos-bg)}
 .chip:active{transform:scale(.96)}
+.lfu{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.lfu-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lfu-o,.lfu-w{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.lfu-w[hidden]{display:none}
+.lfu-n{width:100%;margin-top:8px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}
 .live{display:flex;gap:14px;margin-top:16px;flex-wrap:wrap}
 .meter{flex:1;min-width:220px;background:var(--paper);border-radius:10px;padding:12px 14px}
 .meter .top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--mute)}
@@ -1035,6 +1040,7 @@ function vShift() {
       ${done && !IS_LIVE ? '<div class="acts"><button class="btn" data-act="me" data-x="reset" style="border-style:dashed">Start this shift again (prototype only)</button></div>' : ''}
     </div></section>
     ${isTL || (IS_LIVE && !LIVE_VIEWS.has('nums')) ? '' : `<div class="kpis" style="margin-top:18px">${quickNums(ic)}</div>`}
+    ${lfuPanel(ic, n.st)}
     ${weekStrip(ic)}`;
 }
 
@@ -1911,7 +1917,72 @@ function meButtons(on, el) {   // lock every attendance button while a click is 
   document.querySelectorAll('[data-act="me"]').forEach(b => { b.disabled = on; b.style.opacity = on ? '.55' : ''; b.style.cursor = on ? 'wait' : ''; });
   if (el) { if (on) { el.dataset.was = el.textContent; el.textContent = 'Saving…'; } else if (el.dataset.was) el.textContent = el.dataset.was; }
 }
+/* ── Follow-ups (team members): before the shift ends, every open lead from the last 7 nights gets an outcome ── */
+const LFU_OUT = ['Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'];
+const LFU_WHEN = [['later', 'Later tonight'], ['next', 'Tomorrow night'], ['2d', 'In 2 nights']];
+let LFU = { due: [], sel: {}, end: false }, LFU_LIST = null, LFU_AT = 0;
+function lfuItems(L) {
+  const items = L.due.map(d => { const s = L.sel[d.id]; return s && s.outcome ? { id: d.id, outcome: s.outcome, when: s.outcome === 'Follow-up' ? s.when || 'next' : '' } : null; });
+  return items.every(Boolean) ? items : null;
+}
+function lfuCard(d, i) {
+  const s = LFU.sel[d.id] || {}, l = d.last;
+  return `<div class="lfu" id="lfu${i}"><div class="lfu-h"><div><b>${esc(d.stage)}</b><span class="note"> · demo ${fmtDay(d.demoK)} · ${[d.grade && 'Grade ' + esc(d.grade), esc(d.ctry || ''), esc(d.eth || '')].filter(Boolean).join(' · ')}</span></div>
+    <button class="link" data-act="copy" data-v="${esc(d.id)}" title="Copy lead ID">${esc(String(d.id).slice(0, 13))}…</button></div>
+    ${l ? `<p class="note">Last: ${esc(l.outcome)}${l.next ? ', due ' + esc(l.next.slice(5)) : ''}${l.note ? ' · “' + esc(l.note) + '”' : ''}</p>` : ''}
+    <div class="lfu-o">${LFU_OUT.map(o => `<button class="chip${s.outcome === o ? ' on' : ''}" data-act="lfuPick" data-i="${i}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <div class="lfu-w"${s.outcome === 'Follow-up' ? '' : ' hidden'}><span class="note">Call again:</span> ${LFU_WHEN.map(([w, t]) => `<button class="chip${(s.when || 'next') === w ? ' on' : ''}" data-act="lfuWhen" data-i="${i}" data-w="${w}">${t}</button>`).join('')}</div>
+    <input class="lfu-n" id="lfuN${i}" maxlength="200" placeholder="Note (optional)"></div>`;
+}
+function lfuOpen(due, end) {
+  LFU = { due, sel: {}, end };
+  const n = due.length;
+  modal(`${n} follow-up${n === 1 ? '' : 's'} to update`, `<p class="sub" style="margin-top:0">${end ? 'Before you end your shift, pick' : 'Pick'} what happened with each lead from the last 7 nights. A lead comes back on the night its follow-up is due.</p>
+    ${due.map(lfuCard).join('')}<div class="acts"><button class="big go" data-act="lfuSave" disabled>${end ? 'Save and end shift' : 'Save'}</button>${end ? '<button class="big ghost" data-act="close">Keep working</button>' : ''}</div>`);
+}
+/* true = the list is open and the shift must not end yet */
+async function lfuGate() {
+  if (meP().isTL) return false;
+  const r = await tapi('team.fu');
+  if (!r || !r.ok || !r.due || !r.due.length) return false;   // no list or an error: never block the log-out from here
+  lfuOpen(r.due, true); return true;
+}
+function lfuMark(i) {
+  const d = LFU.due[i], s = LFU.sel[d.id] || {}, c = document.getElementById('lfu' + i); if (!c) return;
+  c.querySelectorAll('[data-act="lfuPick"]').forEach(b => b.classList.toggle('on', b.dataset.o === s.outcome));
+  c.querySelectorAll('[data-act="lfuWhen"]').forEach(b => b.classList.toggle('on', b.dataset.w === (s.when || 'next')));
+  c.querySelector('.lfu-w').hidden = s.outcome !== 'Follow-up';
+  const b = document.querySelector('[data-act="lfuSave"]'); if (b) b.disabled = !lfuItems(LFU);
+}
+async function lfuSave(el) {
+  const items = lfuItems(LFU); if (!items) return toast('Pick an outcome for every lead.');
+  items.forEach((it, i) => { const n = document.getElementById('lfuN' + i); it.note = n ? String(n.value || '').trim() : ''; });
+  el.disabled = true; const r = await tapi('team.fuSave', { items }); el.disabled = false;
+  if (!r || !r.ok) return toast((r && r.message) || 'That didn’t save. Try again.');
+  closeModal(); LFU_AT = 0; LFU_LIST = null;
+  toast(`Saved ${r.saved} follow-up${r.saved === 1 ? '' : 's'}.`);
+  if (LFU.end) return liveMe('out', 'fuok');
+  render();
+}
+/* the shift card's "follow-ups tonight" panel (loads in the background, at most every 5 minutes) */
+function lfuPanel(ic, st) {
+  if (!IS_LIVE || ic.isTL || !['working', 'break', 'overrun'].includes(st)) return '';
+  if (Date.now() - LFU_AT > 5 * 60000) { LFU_AT = Date.now(); tapi('team.fu').then(r => { if (r && r.ok && r.available) { LFU_LIST = r.due; render(); } }); }
+  const L = LFU_LIST; if (!L) return '';
+  if (!L.length) return `<section class="panel" style="margin-top:18px"><div class="ph"><h2>Follow-ups: all done for tonight</h2><p>Every open lead from the last 7 nights has an outcome.</p></div></section>`;
+  const t = Date.now(), over = L.filter(d => d.last && d.last.next && T2(d.last.next) < t).length, pay = L.filter(d => d.stage === 'Payment Link Sent' || (d.last && d.last.outcome === 'Link sent')).length;
+  return `<section class="panel" style="margin-top:18px"><div class="ph"><h2>${L.length} follow-up${L.length === 1 ? '' : 's'} to update before you end your shift</h2>
+    <p>${[over && `<b class="bad">${over} overdue</b>`, pay && `${pay} waiting on payment`, `${L.length - pay} to call`].filter(Boolean).join(' · ')}</p></div>
+    <div class="pb"><button class="btn" data-act="lfuList">Update follow-ups now</button></div></section>`;
+}
+function T2(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), +s.slice(11, 13), +s.slice(14, 16)) - 330 * 60000; }   // IST 'yyyy-MM-dd HH:mm' → ms
 async function liveMe(x, m, el) {
+  if (x === 'out' && m !== 'force' && m !== 'fuok') {   // open follow-ups come first; the server checks again on clock-out
+    if (_meBusy) return toast('Still saving your last click…');
+    _meBusy = true; meButtons(true, el); let held = false;
+    try { held = await lfuGate(); } finally { _meBusy = false; meButtons(false, el); }
+    if (held) return;
+  }
   if (_meBusy) return toast('Still saving your last click…');
   if (x === 'out' && m !== 'force' && shiftOf(meP()).credited < RULES.SHIFT_MIN * MIN) return liveMe2(x, m);   // the confirm box comes first
   if (x === 'be' && m !== 'force' && shortBreakMs((DB.night[meP().id] || {}).ev || [])) return liveMe2(x, m);   // so does the short-break check
@@ -1934,7 +2005,7 @@ async function liveMe2(x, m) {
   let proof = {};
   if ((x === 'in' || x === 'mode') && mode === 'office') { toast('Checking you’re at the office…'); proof = await officeProof(); }
   const r = await tapi('team.clock', { act: x, mode, device: DEVICE, fp: await laptopPrint(), ua: navigator.userAgent, mobile: !!(navigator.userAgentData && navigator.userAgentData.mobile), ...proof });
-  if (!r.ok) return toast(r.message);
+  if (!r.ok) { if (r.needFu) { const f = await tapi('team.fu'); if (f && f.ok && f.due && f.due.length) return lfuOpen(f.due, true); } return toast(r.message); }
   closeModal();
   /* show the saved shift straight away from the reply; the full refresh runs in the background */
   if (r.day && r.day.ev && DB.night[ic.id]) { DB.night[ic.id].ev = r.day.ev.map(e => ({ ...e })).sort((p, q) => p.t - q.t); if (r.day.late > 0) DB.lateTonight[ic.id] = r.day.late; render(); }
@@ -1967,6 +2038,10 @@ if (IS_LIVE) document.addEventListener('click', async ev => {
       read['!cols'] = [{ wch: 60 }, { wch: 10 }]; XLSX.utils.book_append_sheet(wb, read, 'Read me'); wb.SheetNames.unshift(wb.SheetNames.pop());
       XLSX.writeFile(wb, 'Team_demos_' + r.month + '.xlsx'); return toast('Downloaded ' + r.counted.rows.length + ' demos and ' + r.skipped.rows.length + ' rows not counted.'); }
     case 'me': stop(); return liveMe(el.dataset.x, el.dataset.m, el);
+    case 'lfuPick': case 'lfuWhen': { stop(); const i = +el.dataset.i, id = LFU.due[i].id, c = LFU.sel[id] || (LFU.sel[id] = {});
+      if (a === 'lfuPick') c.outcome = el.dataset.o; else c.when = el.dataset.w; return lfuMark(i); }
+    case 'lfuSave': stop(); return lfuSave(el);
+    case 'lfuList': stop(); return LFU_LIST && LFU_LIST.length ? lfuOpen(LFU_LIST, false) : null;
     case 'fixIn': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, mode: $('cm').value }), 'Clocked in.');
     case 'fixTimes': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, clockOut: $('co').value }), 'Times saved.');
     case 'rday': { stop(); const who = P(el.dataset.id), k = el.dataset.k, v = $('rv').value;
