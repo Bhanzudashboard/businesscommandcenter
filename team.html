@@ -1355,7 +1355,50 @@ const HEAT = i => i <= 2 ? 'hot' : i <= 5 ? 'warm' : 'cold';
 const HEAT_L = { hot: 'Hot', warm: 'Warm', cold: 'Cold' };
 const ageOf = r => Math.max(0, +TODAY.slice(8) - r[1]);
 const fuOf = list => list.flatMap(ic => (ic.d.F || []).map(r => ({ ic, r })));
+/* ── Follow-ups dashboard (TLs, BMs, admins): what happened to the open leads on one night ── */
+let FUB = { r: null, at: 0, want: null, busy: false };
+function fuBoardHtml(r) {
+  const FUB_C = { 'Follow-up': '#3b6ee8', 'Link sent': '#0f9f8f', 'May buy later': '#9aa3bd', 'Dead': '#e2674d', 'Won': '#178a4c' };
+  const t = r.tot, sum = o => Object.values(o).reduce((a, x) => a + x, 0), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const nightSel = '<label class="note">Night <select id="fuNight" class="btn" style="padding:5px 8px">' + r.nights.map(k => '<option value="' + k + '"' + (k === r.k ? ' selected' : '') + '>' + fmtDay(k) + (k === r.nights[0] ? ' (tonight)' : '') + '</option>').join('') + '</select></label>';
+  const head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + nightSel + (r.inProgress ? '<span class="note">This night is still in progress: overdue numbers settle once the shift ends.</span>' : '') + '</div>';
+  if (!t.due) return head + '<section class="panel"><div class="ph"><h2>No follow-ups were due on ' + fmtDay(r.k) + '</h2><p>Leads appear here once team members start updating them at log-out.</p></div></section>';
+  const kpi = (lab, big, small, neg) => '<div class="kpi' + (neg ? ' neg' : '') + '"><span>' + lab + '</span><b>' + big + '</b><small>' + small + '</small></div>';
+  const kpis = '<div class="kpis">' + kpi('Updated before log-out', t.updated + ' of ' + t.due, pct(t.updated, t.due) + '% of the leads that were due')
+    + kpi('Overdue', t.overdue, 'due, but nobody updated them (off, absent or auto clock-out)', t.overdue > 0)
+    + kpi('“Won” confirmed', t.wonOk + ' of ' + t.wonClaim, 'marked Won this month and found as a sale in the Master DB', t.wonClaim > t.wonOk)
+    + kpi('Payment links waiting', t.pay, t.pay ? 'oldest demo ' + t.payOldest + ' night' + (t.payOldest === 1 ? '' : 's') + ' ago' : 'none open') + '</div>';
+  const floorDead = pct(r.out.Dead, sum(r.out)), worst = r.byTL.filter(g => g.updated >= 3).sort((a, b) => b.deadPct - a.deadPct)[0];
+  const title = worst && r.byTL.length > 1 && worst.deadPct >= floorDead + 5 ? esc(worst.n) + ' marks the most leads Dead: ' + worst.deadPct + '% vs ' + floorDead + '% for the floor' : floorDead + '% of updated leads were marked Dead';
+  const legend = '<div class="note" style="margin-bottom:8px">' + Object.keys(FUB_C).map(k => '<span style="color:' + FUB_C[k] + '">■</span> ' + k).join(' &nbsp; ') + '</div>';
+  const bar = (o, hi) => { const n = sum(o) || 1; return '<div style="display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden">' + Object.keys(FUB_C).filter(k => o[k]).map(k => '<i style="width:' + (o[k] / n * 100) + '%;background:' + FUB_C[k] + ';opacity:' + (hi || k === 'Dead' ? 1 : .4) + '" title="' + k + ': ' + o[k] + '"></i>').join('') + '</div>'; };
+  const mixRows = r.byTL.concat([{ n: 'Floor', out: r.out, deadPct: floorDead, overdue: t.overdue, floor: 1 }]).map(g => '<div style="display:grid;grid-template-columns:140px 1fr 150px;gap:10px;align-items:center;margin:7px 0;font-size:13px"><span' + (g.floor ? ' style="font-weight:600"' : '') + '>' + esc(g.n) + '</span>' + bar(g.out, worst && g.n === worst.n) + '<span class="note">' + (g.deadPct == null ? '–' : g.deadPct + '% dead') + (g.overdue && !g.floor ? ' · <b class="bad">' + g.overdue + ' overdue</b>' : '') + '</span></div>').join('');
+  const mix = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>' + title + '</h2><p>What team members chose for each lead on ' + fmtDay(r.k) + ', by team</p></div><div class="pb">' + legend + mixRows + '</div></section>';
+  const sold = r.age.reduce((a, x) => a + x, 0), by2 = r.age[0] + r.age[1], mx = Math.max(1, ...r.age);
+  const ageT = sold < 10 ? 'Only ' + sold + ' sales from followed-up leads so far: too few to read a pattern' : pct(by2, sold) + '% of sales from followed-up leads close within 2 nights of the demo';
+  const age = '<section class="panel"><div class="ph"><h2>' + ageT + '</h2><p>Followed-up leads that became a sale this month, by nights after the demo</p></div><div class="pb">' + r.age.map((x, i) => '<div style="display:grid;grid-template-columns:70px 1fr 30px;gap:10px;align-items:center;margin:6px 0;font-size:13px"><span>' + (i === 6 ? '7+ nights' : (i + 1) + ' night' + (i ? 's' : '')) + '</span><div style="height:14px;border-radius:4px;width:' + Math.max(1, x / mx * 100) + '%;background:' + (i < 2 ? '#3b6ee8' : '#c9d1da') + '"></div><span class="n">' + x + '</span></div>').join('') + '</div></section>';
+  const od = r.overdue, over = '<section class="panel"><div class="ph"><h2>' + (od.length ? t.overdue + ' lead' + (t.overdue === 1 ? '' : 's') + ' slipped through' : 'No overdue follow-ups') + '</h2><p>Due on ' + fmtDay(r.k) + ' but not updated, longest-missed first</p></div><div class="pb tw" style="max-height:340px;overflow:auto">'
+    + (od.length ? '<table><tr><th>Team member</th><th>Lead</th><th>Stage</th><th class="n">Missed</th></tr>' + od.map(x => '<tr><td>' + esc(x.sm) + '<div class="note">' + esc(x.tl) + '</div></td><td><button class="link" data-act="copy" data-v="' + esc(x.id) + '">' + esc(String(x.id).slice(0, 8)) + '…</button></td><td>' + esc(x.stage) + '</td><td class="n' + (x.missed > 1 ? ' bad' : '') + '">' + x.missed + ' night' + (x.missed === 1 ? '' : 's') + '</td></tr>').join('') + '</table>' : '<p class="note">Every lead that was due got an outcome.</p>') + '</div></section>';
+  const smT = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>Who needs a nudge</h2><p>By team member, most overdue first</p></div><div class="pb tw"><table><tr><th>Team member</th><th>Team lead</th><th class="n">Open</th><th class="n">Due</th><th class="n">Updated</th><th class="n">Overdue</th><th class="n">Dead %</th><th class="n">Won → confirmed</th></tr>'
+    + r.sms.filter(s => s.due || s.open).map(s => '<tr><td>' + esc(s.n) + '</td><td>' + esc(s.tl) + '</td><td class="n">' + s.open + '</td><td class="n">' + s.due + '</td><td class="n">' + s.updated + '</td><td class="n' + (s.overdue ? ' bad' : '') + '">' + s.overdue + '</td><td class="n">' + (s.deadPct == null ? '–' : s.deadPct + '%') + '</td><td class="n">' + (s.wonClaim ? s.wonClaim + ' → ' + s.wonOk : '–') + '</td></tr>').join('') + '</table></div></section>';
+  return head + kpis + mix + '<div class="fub2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px">' + age + over + '</div>' + smT;
+}
+function fuToggle() {
+  if (!IS_LIVE || role() === 'ic') return '';
+  const b = (v, l) => '<button class="chip' + ((S.fuTab || 'night') === v ? ' on' : '') + '" data-act="fuTab" data-v="' + v + '">' + l + '</button>';
+  return '<div style="display:flex;gap:8px;margin-bottom:14px">' + b('night', 'Follow-up tracker') + b('open', 'Open demos by stage') + '</div>';
+}
+function vFuBoard() {
+  const want = S.fuK || '';
+  if (!FUB.busy && (FUB.want !== want || Date.now() - FUB.at > 5 * 60000)) {
+    FUB.busy = true; tapi('team.fuBoard', want ? { k: want } : {}).then(r => { FUB = { r, at: Date.now(), want, busy: false }; if (S.view === 'fu' && (S.fuTab || 'night') === 'night') render(); });
+  }
+  const r = FUB.want === want ? FUB.r : null;
+  $('view').innerHTML = fuToggle() + (!r ? '<p class="note">Loading follow-ups…</p>' : !r.ok || !r.available ? '<section class="panel"><div class="ph"><h2>Follow-ups are not available right now</h2><p>' + esc(r.message || 'Try again in a few minutes.') + '</p></div></section>' : fuBoardHtml(r))
+    + '<p class="note" style="margin-top:12px">From the Follow Ups tab (what team members picked at log-out) and the US MASTER DB (stages and sales, refreshed every 15 minutes).</p>';
+}
 function vFollow() {
+  if (IS_LIVE && role() !== 'ic' && (S.fuTab || 'night') === 'night') return vFuBoard();
   const list = scope(), all = fuOf(list), mine = role() === 'ic';
   const byS = STG.map((s, i) => all.filter(x => x.r[2] === i));
   const hot = all.filter(x => x.r[2] <= 2);
@@ -1365,7 +1408,7 @@ function vFollow() {
     <tr><th>Team member</th><th>Team lead</th><th class="n">Hot</th><th class="n">Warm</th><th class="n">Cold</th><th class="n">Total</th></tr>
     ${list.map(ic => { const F = ic.d.F || [], h = k => F.filter(r => HEAT(r[2]) === k).length; return { ic, F, h }; }).sort((a, b) => b.h('hot') - a.h('hot') || b.F.length - a.F.length)
       .map(({ ic, F, h }) => `<tr><td><span class="tl-n"><span class="av">${initials(ic.name)}</span>${esc(ic.name)}</span></td><td>${esc(TL(ic.tl).name)}</td>${['hot', 'warm', 'cold'].map(k => `<td class="n">${h(k) ? `<button class="link mono" data-act="fu" data-ic="${ic.id}" data-h="${k}">${h(k)}</button>` : '<span class="note">0</span>'}</td>`).join('')}<td class="n">${F.length ? `<button class="link mono" data-act="fu" data-ic="${ic.id}">${F.length}</button>` : '0'}</td></tr>`).join('')}</table></div></section>`;
-  $('view').innerHTML = `${mine ? '' : `<div style="margin-bottom:14px">${filterBar({ type: true, extra: tlFilter() })}</div>`}
+  $('view').innerHTML = `${fuToggle()}${mine ? '' : `<div style="margin-bottom:14px">${filterBar({ type: true, extra: tlFilter() })}</div>`}
     <div class="kpis"><div class="kpi"><span>Open demos to follow up</span><b data-count="${all.length}">${all.length}</b><small>completed demos not yet enrolled</small></div>
       <div class="kpi ${hot.length ? 'neg' : ''}"><span>Hot</span><b>${hot.length}</b><small>payment link sent, part-paid or positive</small></div>
       <div class="kpi"><span>Warm</span><b>${all.filter(x => HEAT(x.r[2]) === 'warm').length}</b><small>demo done, may buy later, reactivation</small></div>
@@ -2041,6 +2084,7 @@ if (IS_LIVE) document.addEventListener('click', async ev => {
     case 'lfuPick': case 'lfuWhen': { stop(); const i = +el.dataset.i, id = LFU.due[i].id, c = LFU.sel[id] || (LFU.sel[id] = {});
       if (a === 'lfuPick') c.outcome = el.dataset.o; else c.when = el.dataset.w; return lfuMark(i); }
     case 'lfuSave': stop(); return lfuSave(el);
+    case 'fuTab': stop(); S.fuTab = el.dataset.v; return render();
     case 'lfuList': stop(); return LFU_LIST && LFU_LIST.length ? lfuOpen(LFU_LIST, false) : null;
     case 'fixIn': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, mode: $('cm').value }), 'Clocked in.');
     case 'fixTimes': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, clockOut: $('co').value }), 'Times saved.');
@@ -2302,6 +2346,7 @@ document.addEventListener('click', ev => {
     case 'close': case 'close-bg': closeModal(); break;
   }
 });
+document.addEventListener('change', ev => { if (ev.target && ev.target.id === 'fuNight') { S.fuK = ev.target.value; render(); } });
 document.addEventListener('input', ev => {
   const i = ev.target;
   if (i.dataset.tg) {
