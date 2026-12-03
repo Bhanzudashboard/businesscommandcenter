@@ -1325,11 +1325,17 @@ function sumLines(tlId) {
     return `<div class="sumline ${ok ? 'ok' : 'bad'}"><span>${type} target: <b>${fmtV(type, tot)}</b>${type === 'RP' ? ` · same-month DC2E ${T_.dc2e}%` : ''}</span><span>${ok ? 'Fully split.' : `Split so far ${fmtV(type, s)}: ${d > 0 ? fmtV(type, d) + ' left to assign' : fmtV(type, -d) + ' over'}.`}</span></div>`; };
   return line('RP', T_.rp) + line('OTP', T_.otp);
 }
+/* the Master DB month can lag the calendar for a day or two after the 1st: targets are the new month's, progress is still last month's */
+function tmNote() {
+  if (!DB.tmonth || DB.tmonth === MONTH) return '';
+  const m = k => fromKey(k + '-01').toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+  return '<p class="note" style="margin-bottom:10px;color:#8a5300">These are ' + m(DB.tmonth) + ' targets. Progress still shows ' + m(MONTH) + ' until the Master DB moves to ' + m(DB.tmonth) + '.</p>';
+}
 function vTargets() {
   if (role() === 'tl') {
     const t = TL(meId()), L = icsOf(t.id), T_ = DB.targets.tl[t.id];
     let daysLeft = 0; for (let k = TODAY; k.slice(0, 7) === MONTH; k = addDays(k, 1)) if (!isHol(k)) daysLeft++;
-    $('view').innerHTML = `<p class="note" style="margin-bottom:10px">Targets from ${esc(MGRS[t.mgr].name)} for ${fromKey(MONTH + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p><div id="sums">${sumLines(t.id)}</div>
+    $('view').innerHTML = `${tmNote()}<p class="note" style="margin-bottom:10px">Targets from ${esc(MGRS[t.mgr].name)} for ${fromKey((DB.tmonth || MONTH) + '-01').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p><div id="sums">${sumLines(t.id)}</div>
       <section class="panel"><div class="ph"><h2>Split across your team</h2><p>Pick RP or OTP for each person; both splits must add up before you can save</p><div class="r"><button class="btn btn-s" data-act="split">Split evenly</button></div></div>
       <div class="pb tw"><table><tr><th>Team member</th><th>Target type</th><th class="n">Target</th><th class="n">Achieved</th><th>Progress</th><th class="n">Needed per day</th></tr>
       ${L.map(ic => { const q = numsOf(ic), tg = DB.targets.ic[ic.id]; return `<tr><td><span class="tl-n"><span class="av">${initials(ic.name)}</span>${esc(ic.name)}</span></td>
@@ -1342,7 +1348,7 @@ function vTargets() {
   }
   const tls = scopeTLs();
   const bar = a => `<div class="dbar" style="min-width:110px"><div class="bar"><i class="${a >= 1 ? 'good' : a >= .8 ? 'mid' : 'bad'}" style="width:${Math.min(100, (a || 0) * 100)}%"></i></div><span class="mono" style="width:40px;text-align:right">${pct(a)}</span></div>`;
-  $('view').innerHTML = `<section class="panel"><div class="ph"><h2>Monthly targets by team lead</h2><p>Every team lead gets an RP target (units and same-month DC2E) and an OTP target (revenue)</p></div>
+  $('view').innerHTML = `${tmNote()}<section class="panel"><div class="ph"><h2>Monthly targets by team lead</h2><p>Every team lead gets an RP target (units and same-month DC2E) and an OTP target (revenue)</p></div>
     <div class="pb tw"><table><tr><th>Team lead</th>${role() === 'admin' ? '<th>Manager</th>' : ''}<th class="n">RP units</th><th class="n">DC2E</th><th>RP progress</th><th class="n">OTP revenue (₹)</th><th>OTP progress</th><th>TL’s split</th></tr>
     ${tls.map(t => { const tg = DB.targets.tl[t.id], ar = tg.rp ? achOf(t.id, 'RP') / tg.rp : null, ao = tg.otp ? achOf(t.id, 'OTP') / tg.otp : null;
       return `<tr><td><span class="tl-n"><span class="av">${initials(t.name)}</span>${esc(t.name)}</span></td>${role() === 'admin' ? `<td>${esc(MGRS[t.mgr].name)}</td>` : ''}
@@ -2017,6 +2023,7 @@ function applyNumbers(n2) {
   DATA.EM.forEach(r => { const x = frRow(r); if (x) { x.d.E.push([r[1], r[8], r[4], r[5], r[6], r[7], ...r.slice(9, 16)]); who(x, r, 'u'); } });
   const T = n2.targets || { tl: {}, sm: {} };
   DB.targets = { tl: {}, ic: {}, hist: (n2.hist || []).slice().reverse() };
+  DB.tmonth = n2.targetsMonth || MONTH;
   TLS.forEach(t => DB.targets.tl[t.id] = T.tl[t.email] || { rp: 0, dc2e: 35, otp: 0 });
   ICS.forEach(ic => DB.targets.ic[ic.id] = T.sm[ic.email] ? { type: T.sm[ic.email].type, v: T.sm[ic.email].v } : { type: ic.home, v: 0 });
   const byE = {}; ICS.forEach(ic => byE[ic.email] = ic.id);
@@ -2236,8 +2243,8 @@ if (IS_LIVE) document.addEventListener('click', async ev => {
     case 'rsave': { stop(); const rules = {}; document.querySelectorAll('[data-rule]').forEach(i => { if (i.dataset.rule !== 'WARN_BELOW') rules[i.dataset.rule] = +i.value; }); return done(await tapi('team.rules', { rules }), 'Rules saved. They apply from the next check.', false); }
     case 'holAdd': { stop(); const k = $('hk').value, n = $('hn').value.trim(); if (!k || !n) return toast('Add a date and a name.'); return done(await tapi('team.holidays', { k, name: n }), n + ' added.', false); }
     case 'holDel': stop(); return done(await tapi('team.holidays', { op: 'remove', k: el.dataset.k }), 'Holiday removed.', false);
-    case 'saveSplit': { stop(); const t = TL(meId()); const items = icsOf(t.id).map(ic => ({ email: ic.email, type: DB.targets.ic[ic.id].type, v: +DB.targets.ic[ic.id].v || 0 }));
-      return done(await tapi('team.targetsSM', { items }), `Saved. ${items.length} team members emailed their targets.`, false); }
+    case 'saveSplit': { stop(); if (el.disabled) return; const t = TL(meId()); const items = icsOf(t.id).map(ic => ({ email: ic.email, type: DB.targets.ic[ic.id].type, v: +DB.targets.ic[ic.id].v || 0 }));
+      el.disabled = true; try { return await done(await tapi('team.targetsSM', { items }), `Saved. ${items.length} team members emailed their targets.`, false); } finally { el.disabled = false; } }
     case 'saveTL': { stop(); const items = scopeTLs().map(t => ({ tl: t.email, rp: +((document.querySelector(`[data-tlr="${t.id}"]`) || {}).value) || 0, dc2e: +((document.querySelector(`[data-tld="${t.id}"]`) || {}).value) || 35, otp: +((document.querySelector(`[data-tlo="${t.id}"]`) || {}).value) || 0 }));
       const r = await tapi('team.targetsTL', { items }); return done(r, r.ok ? (r.sent ? `Saved. ${r.sent} team lead${r.sent > 1 ? 's' : ''} emailed their new targets.` : 'No changes to save.') : '', false); }
   }
