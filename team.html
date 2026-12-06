@@ -1067,11 +1067,12 @@ function weekStrip(ic) {
   const col = { complete: 'var(--pos)', short: 'var(--neg)', lop: 'var(--neg)', leave: 'var(--leave)', weekoff: 'var(--off)', holiday: 'var(--off)', excused: 'var(--leave)', tonight: 'var(--accent)' };
   return `<section class="panel" style="margin-top:18px"><div class="ph"><h2>Last 7 shifts</h2><p>Green is a full 9 hours; red is short or LOP.</p></div><div class="pb"><div class="week">${days.map(k => { const st = dayStatus(ic, k), a = DB.att[ic.id][k]; return `<div class="wd" style="width:auto;min-width:66px" title="${fmtDay(k)}: ${ST_LABEL[st] || st}">${fmtDay(k).slice(0, 3)} ${+k.slice(8)}<i style="background:${col[st] || 'var(--line)'}"></i><span class="mono" style="font-size:10.5px">${a && a.min ? fmtDur(a.min * MIN) : ({ weekoff: 'Off', holiday: 'Holiday', tonight: 'Tonight' }[st] || (ST_LABEL[st] || '').split(' ')[0])}</span></div>`; }).join('')}</div></div></section>`;
 }
-function meAct(x, m) {
+function meAct(x, m, why) {
   const ic = role() === 'tl' ? PERSON('tl-' + meId()) : IC(meId()), N = DB.night[ic.id], s = shiftOf(ic), t = now();
+  if (x === 'in' && !ic.isTL && why !== 'fuok') { const left = protoSkipped(ic); if (left.length) { PROTO_FU.inAt = PROTO_FU.inAt || t; return lfuOpen(left, false, 0, { mode: m, at: PROTO_FU.inAt }); } }
   N.plan = []; N.seen = t;
   if (x === 'reset') { N.ev = []; delete DB.att[ic.id][SHIFT]; ['short', 'ovr', 'lop'].forEach(k => DB.sent.delete(k + ':' + ic.id)); return render(); }
-  if (x === 'in') { if (isPhone()) return toast('Use your registered laptop to mark attendance.'); N.ev.push({ t, type: 'in', mode: m }); if (!DB.dev[ic.id]) { DB.dev[ic.id] = SHIFT; toast('This laptop is now your attendance laptop.'); } }
+  if (x === 'in') { if (isPhone()) return toast('Use your registered laptop to mark attendance.'); N.ev.push({ t: why === 'fuok' && PROTO_FU.inAt ? PROTO_FU.inAt : t, type: 'in', mode: m }); if (why === 'fuok') { PROTO_FU.inAt = 0; toast('Follow-ups saved. You’re clocked in from ' + fmtT(N.ev[N.ev.length - 1].t) + '.'); } if (!DB.dev[ic.id]) { DB.dev[ic.id] = SHIFT; toast('This laptop is now your attendance laptop.'); } }
   if (x === 'mode') { N.ev.push({ t, type: 'mode', mode: m }); toast(m === 'office' ? 'Switched to office. Your clock keeps running from your WFH start.' : 'Switched to working from home.'); }
   if (x === 'bs') N.ev.push({ t, type: 'bs' });
   if (x === 'be') N.ev.push({ t, type: 'be' });
@@ -1387,7 +1388,7 @@ function fuBoardHtml(r) {
   const t = r.tot, sum = o => Object.values(o).reduce((a, x) => a + x, 0), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const nightSel = '<label class="note">Night <select id="fuNight" class="btn" style="padding:5px 8px">' + r.nights.map(k => '<option value="' + k + '"' + (k === r.k ? ' selected' : '') + '>' + fmtDay(k) + (k === r.nights[0] ? ' (tonight)' : '') + '</option>').join('') + '</select></label>';
   const head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">' + nightSel + (r.inProgress ? '<span class="note">This night is still in progress: overdue numbers settle once the shift ends.</span>' : '') + '</div>';
-  if (!t.due) return head + '<section class="panel"><div class="ph"><h2>No follow-ups were due on ' + fmtDay(r.k) + '</h2><p>Leads appear here once team members start updating them at log-out.</p></div></section>';
+  if (!t.due) return head + fuSkipsHtml(r) + '<section class="panel"><div class="ph"><h2>No follow-ups were due on ' + fmtDay(r.k) + '</h2><p>Leads appear here once team members start updating them at log-out.</p></div></section>';
   const kpi = (lab, big, small, neg) => '<div class="kpi' + (neg ? ' neg' : '') + '"><span>' + lab + '</span><b>' + big + '</b><small>' + small + '</small></div>';
   const kpis = '<div class="kpis">' + kpi('Updated before log-out', t.updated + ' of ' + t.due, pct(t.updated, t.due) + '% of the leads that were due')
     + kpi('Overdue', t.overdue, 'due, but nobody updated them (off, absent or auto clock-out)', t.overdue > 0)
@@ -1406,7 +1407,16 @@ function fuBoardHtml(r) {
     + (od.length ? '<table><tr><th>Team member</th><th>Lead</th><th>Stage</th><th class="n">Missed</th></tr>' + od.map(x => '<tr><td>' + esc(x.sm) + '<div class="note">' + esc(x.tl) + '</div></td><td><button class="link" data-act="copy" data-v="' + esc(x.id) + '">' + esc(String(x.id).slice(0, 8)) + '…</button></td><td>' + esc(x.stage) + '</td><td class="n' + (x.missed > 1 ? ' bad' : '') + '">' + x.missed + ' night' + (x.missed === 1 ? '' : 's') + '</td></tr>').join('') + '</table>' : '<p class="note">Every lead that was due got an outcome.</p>') + '</div></section>';
   const smT = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>Who needs a nudge</h2><p>By team member, most overdue first</p></div><div class="pb tw"><table><tr><th>Team member</th><th>Team lead</th><th class="n">Open</th><th class="n">Due</th><th class="n">Updated</th><th class="n">Overdue</th><th class="n">Dead %</th><th class="n">Won → confirmed</th></tr>'
     + r.sms.filter(s => s.due || s.open).map(s => '<tr><td>' + esc(s.n) + '</td><td>' + esc(s.tl) + '</td><td class="n">' + s.open + '</td><td class="n">' + s.due + '</td><td class="n">' + s.updated + '</td><td class="n' + (s.overdue ? ' bad' : '') + '">' + s.overdue + '</td><td class="n">' + (s.deadPct == null ? '–' : s.deadPct + '%') + '</td><td class="n">' + (s.wonClaim ? s.wonClaim + ' → ' + s.wonOk : '–') + '</td></tr>').join('') + '</table></div></section>';
-  return head + kpis + mix + fuSavedHtml(r.saved || [], r.byTL) + '<div class="fub2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px">' + age + over + '</div>' + smT;
+  return head + kpis + fuSkipsHtml(r) + mix + fuSavedHtml(r.saved || [], r.byTL) + '<div class="fub2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:18px">' + age + over + '</div>' + smT;
+}
+/* who ended the night by auto clock-out with follow-ups still due; they update them before their next clock-in */
+function fuSkipsHtml(r) {
+  const L = r.skips || []; if (!L.length) return '';
+  const open = L.filter(x => x.status === 'Open'), can = role() !== 'ic';
+  const st = x => x.status === 'Open' ? '<b class="bad">' + x.left + ' of ' + x.leads + ' still pending</b>' : x.status === 'Excused' ? '<span class="note">Excused by ' + esc(x.by) + (x.byAt ? ' · ' + esc(String(x.byAt).slice(5)) : '') + '</span>' : '<span style="color:#178a4c">Cleared</span>';
+  return '<section class="panel" style="margin-top:18px;border-left:4px solid #e2674d"><div class="ph"><h2>' + L.length + ' ' + (L.length === 1 ? 'person' : 'people') + ' ended ' + fmtDay(r.k) + ' by auto clock-out without updating follow-ups</h2><p>'
+    + (open.length ? open.length + ' still to clear. They update these leads before they can clock in again; a TL can excuse one (for example when Salesforce was down).' : 'All cleared or excused.') + '</p></div><div class="pb tw"><table><tr><th>Team member</th><th>Team lead</th><th class="n">Leads skipped</th><th>Status</th>' + (can ? '<th></th>' : '') + '</tr>'
+    + L.map(x => '<tr><td>' + esc(x.n) + '</td><td>' + esc(x.tl) + '</td><td class="n">' + x.leads + '</td><td>' + st(x) + '</td>' + (can ? '<td>' + (x.status === 'Open' ? '<button class="link" data-act="fuExcuse" data-k="' + esc(r.k) + '" data-e="' + esc(x.e) + '" data-n="' + esc(x.n) + '">Excuse</button>' : '') + '</td>' : '') + '</tr>').join('') + '</table></div></section>';
 }
 function fuSavedHtml(saved, byTL) {
   const f = S.fuOut || 'all', outs = ['all', 'Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'], C = { 'Follow-up': '#3b6ee8', 'Link sent': '#0f9f8f', 'May buy later': '#9aa3bd', 'Dead': '#e2674d', 'Won': '#178a4c' };
@@ -1455,7 +1465,8 @@ function myFuHtml(m) {
     + (U.length ? '<div class="tw"><table><tr><th>Comes back</th><th>Lead</th><th>Stage</th><th>You picked</th><th>Your note</th></tr>' + U.map(x => '<tr><td>' + when(x.next) + '</td><td>' + lead(x.id) + '</td><td>' + esc(x.stage) + '</td><td>' + dot(x.out) + '</td><td style="white-space:normal;max-width:280px">' + esc(x.note || '') + '</td></tr>').join('') + '</table></div>' : '<p class="note">When you pick Follow-up, Link sent or May buy later, the lead shows here until its night comes.</p>') + '</div></section>';
   const hist = '<section class="panel" style="margin-top:18px"><div class="ph"><h2>What you saved</h2><p>The last 14 nights, newest first</p></div><div class="pb"><div class="tw" style="max-height:420px;overflow:auto">'
     + (S7.length ? '<table><tr><th>Night</th><th>Lead</th><th>Stage</th><th>Outcome</th><th>Next call</th><th>Note</th></tr>' + S7.map(x => '<tr><td>' + fmtDay(x.k) + '</td><td>' + lead(x.id) + '</td><td>' + esc(x.stage) + '</td><td>' + dot(x.out) + '</td><td>' + esc(String(x.next || '').slice(5) || '–') + '</td><td style="white-space:normal;max-width:280px">' + esc(x.note || '') + '</td></tr>').join('') + '</table>' : '<p class="note">Nothing saved yet. Outcomes you pick at the end of your shift appear here.</p>') + '</div></div></section>';
-  return '<div class="kpis">' + kpi('To update tonight', T.length, 'before you end your shift', T.length > 0) + kpi('Coming up', U.length, 'planned calls on later nights')
+  const PD = m.pending || [], pend = PD.length ? '<section class="panel" style="margin-bottom:18px;border-left:4px solid #e2674d"><div class="ph"><h2>' + PD.length + ' lead' + (PD.length === 1 ? '' : 's') + ' left from a shift that ended by auto clock-out</h2><p>You update ' + (PD.length === 1 ? 'it' : 'them') + ' before your next clock-in. Doing it now saves time at the start of your shift.</p></div><div class="pb"><button class="btn" data-act="lfuPend">Update them now</button></div></section>' : '';
+  return pend + '<div class="kpis">' + kpi('To update tonight', T.length, 'before you end your shift', T.length > 0) + kpi('Coming up', U.length, 'planned calls on later nights')
     + kpi('Saved in the last 7 nights', wk.length, wk.filter(x => x.out === 'Dead').length + ' marked Dead') + kpi('Marked Won', S7.filter(x => x.out === 'Won').length, 'in the last 14 nights') + '</div>' + tonight + up + hist;
 }
 function vFuMine() {
@@ -1464,7 +1475,15 @@ function vFuMine() {
 }
 
 /* ── prototype mode only (no web app link): sample replies so every follow-up and insight screen can be tried ── */
-const PROTO_FU = { saved: {}, rows: [] };
+const PROTO_FU = { saved: {}, rows: [], excused: {}, inAt: 0 };
+/* prototype only: about one team member in three was auto clocked out last night with 2–3 leads not updated */
+function protoSkipped(ic, all) {
+  if (!ic || ic.isTL || (!all && PROTO_FU.excused[ic.email])) return [];
+  let h = 7; for (const c of String(ic.name)) h = (h * 31 + c.charCodeAt(0)) % 9973;
+  if (h % 4 && ic.id !== 'sagar.gowda') return [];   // the sample team member, plus about one in four of the others
+  const STQ = ['Payment Link Sent', 'AD Positive', 'AD Attempted', 'Demo Completed', 'AD-WIP'];
+  return (ic.d.F || []).filter(r => STQ.includes(STG[r[2]])).slice(0, 2 + h % 2).filter(r => all || !PROTO_FU.saved[r[0]]).map(r => ({ id: r[0], stage: STG[r[2]], k: addDays(SHIFT, -1) }));
+}
 function protoApi(a, p) {
   const FUQ = ['Payment Link Sent', 'AD Positive', 'AD Attempted', 'Demo Completed', 'AD-WIP'], OUTS = ['Follow-up', 'Link sent', 'May buy later', 'Dead', 'Won'];
   const me = meP(), dk = d => MONTH + '-' + String(d).padStart(2, '0'), hash = s => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
@@ -1476,9 +1495,10 @@ function protoApi(a, p) {
   if (a === 'team.fuSave') { (p.items || []).forEach(it => { PROTO_FU.saved[it.id] = 1; const r = (me.d.F || []).find(x => x[0] === it.id) || [];
       PROTO_FU.rows.unshift({ k: SHIFT, id: it.id, stage: STG[r[2]] || '', out: it.outcome, next: it.outcome === 'Follow-up' ? addDays(SHIFT, it.when === '2d' ? 2 : 1) + ' 21:00' : it.outcome === 'Link sent' ? addDays(SHIFT, 1) + ' 21:00' : it.outcome === 'May buy later' ? addDays(SHIFT, 3) + ' 21:00' : '', note: it.note || '', at: SHIFT + ' 23:59' }); });
     FUM.at = 0; return reply({ saved: (p.items || []).length, due: 0 }); }
+  if (a === 'team.fuExcuse') { PROTO_FU.excused[p.e] = me.name; return reply({}); }
   if (a === 'team.fuMine') { const F = openOf(me), past = (me.d.F || []).slice(0, 12).map((r, i) => ({ k: addDays(SHIFT, -1 - (i % 5)), id: r[0], stage: STG[r[2]] || 'Demo Completed', out: OUTS[hash(r[0]) % 5], next: '', note: i === 1 ? 'Mum wants to see the payment plan first' : '', at: '' }));
     past.forEach(x => { if (x.out === 'Follow-up' || x.out === 'Link sent') x.next = addDays(x.k, 1) + ' 21:00'; });
-    return reply({ available: true, k: SHIFT, tonight: dueOf(me), saved: PROTO_FU.rows.concat(past), upcoming: F.slice(4, 6).map((r, i) => ({ id: r[0], stage: STG[r[2]], demoK: dk(r[1]), out: i ? 'May buy later' : 'Follow-up', next: addDays(SHIFT, i ? 3 : 1) + ' 21:00', note: i ? 'Paying after the 15th' : 'Call after 9 PM their time' })) }); }
+    return reply({ available: true, k: SHIFT, pending: protoSkipped(me), tonight: dueOf(me), saved: PROTO_FU.rows.concat(past), upcoming: F.slice(4, 6).map((r, i) => ({ id: r[0], stage: STG[r[2]], demoK: dk(r[1]), out: i ? 'May buy later' : 'Follow-up', next: addDays(SHIFT, i ? 3 : 1) + ' 21:00', note: i ? 'Paying after the 15th' : 'Call after 9 PM their time' })) }); }
   if (a === 'team.fuBoard') {
     const k = p.k || addDays(SHIFT, -1), people = scope().filter(ic => !ic.isTL), TLn = {}, sms = [], saved = [], overdue = [], out0 = () => ({ 'Follow-up': 0, 'Link sent': 0, 'May buy later': 0, 'Dead': 0, 'Won': 0 }), out = out0();
     people.forEach(ic => { const op = openOf(ic), h = hash(ic.name + k), due = Math.min(op.length, 2 + h % 4), miss = h % 5 === 0 ? Math.min(due, 2) : 0, upd = due - miss, o = out0(), tln = TL(ic.tl) ? TL(ic.tl).name : 'No TL';
@@ -1491,7 +1511,11 @@ function protoApi(a, p) {
     Object.assign(tot, { pay: saved.filter(x => x.out === 'Link sent').length, payOldest: 3, wonClaim: out.Won, wonOk: sms.reduce((s, x) => s + x.wonOk, 0) });
     sms.sort((x, y) => y.overdue - x.overdue || y.due - x.due); saved.sort((x, y) => (x.tl < y.tl ? -1 : 1) || (x.sm < y.sm ? -1 : 1));
     const nights = []; for (let i = 0; i < 7; i++) nights.push(addDays(SHIFT, -i));
-    return reply({ available: true, k, nights, inProgress: k === SHIFT, tot, out, byTL, sms, saved, overdue, age: [9, 6, 3, 2, 1, 1, 0] });
+    const skips = k === addDays(SHIFT, -1) ? people.map(ic => { const all = protoSkipped(ic, true); if (!all.length) return null; const left = protoSkipped(ic).length;
+      return { n: ic.name, e: ic.email, tl: TL(ic.tl) ? TL(ic.tl).name : '', leads: all.length, left, status: PROTO_FU.excused[ic.email] ? 'Excused' : left ? 'Open' : 'Cleared', by: PROTO_FU.excused[ic.email] || '', byAt: '' }; }).filter(Boolean)
+      .sort((x, y) => (x.tl < y.tl ? -1 : x.tl > y.tl ? 1 : 0) || y.left - x.left) : [];
+    tot.skipped = skips.length;
+    return reply({ available: true, k, nights, inProgress: k === SHIFT, tot, out, byTL, sms, saved, overdue, skips, age: [9, 6, 3, 2, 1, 1, 0] });
   }
   if (a === 'team.insights') {
     const r = role(), L = scope().filter(ic => !ic.isTL), first = n => String(n).split(' ')[0], top = L.slice().sort((x, y) => openOf(y).length - openOf(x).length)[0] || me;
@@ -2092,16 +2116,18 @@ function lfuItems(L) {
 }
 function lfuCard(d, i) {
   const s = LFU.sel[d.id] || {}, l = d.last;
-  return `<div class="lfu" id="lfu${i}"><div class="lfu-h"><div><b>${esc(d.stage)}</b><span class="note"> · demo ${fmtDay(d.demoK)} · ${[d.grade && 'Grade ' + esc(d.grade), esc(d.ctry || ''), esc(d.eth || '')].filter(Boolean).join(' · ')}</span></div>
+  return `<div class="lfu" id="lfu${i}"><div class="lfu-h"><div><b>${esc(d.stage)}</b><span class="note"> · ${d.demoK ? 'demo ' + fmtDay(d.demoK) : 'left at the auto clock-out on ' + fmtDay(d.k)}${[d.grade && 'Grade ' + esc(d.grade), esc(d.ctry || ''), esc(d.eth || '')].filter(Boolean).map(x => ' · ' + x).join('')}</span></div>
     <button class="link" data-act="copy" data-v="${esc(d.id)}" title="Copy lead ID">${esc(String(d.id).slice(0, 13))}…</button></div>
     ${l ? `<p class="note">Last: ${esc(l.outcome)}${l.next ? ', due ' + esc(l.next.slice(5)) : ''}${l.note ? ' · “' + esc(l.note) + '”' : ''}</p>` : ''}
     <div class="lfu-o">${LFU_OUT.map(o => `<button class="chip${s.outcome === o ? ' on' : ''}" data-act="lfuPick" data-i="${i}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>
     <div class="lfu-w"${s.outcome === 'Follow-up' ? '' : ' hidden'}><span class="note">Call again:</span> ${LFU_WHEN.map(([w, t]) => `<button class="chip${(s.when || 'next') === w ? ' on' : ''}" data-act="lfuWhen" data-i="${i}" data-w="${w}">${t}</button>`).join('')}</div>
     <input class="lfu-n" id="lfuN${i}" maxlength="200" placeholder="Note (optional)"></div>`;
 }
-function lfuOpen(due, end, autoAt) {
-  LFU = { due, sel: {}, end };
+function lfuOpen(due, end, autoAt, inOpt) {
+  LFU = { due, sel: {}, end, inMode: inOpt ? inOpt.mode || 'office' : '' };
   const n = due.length;
+  if (inOpt) return modal(`Before you clock in: ${n} follow-up${n === 1 ? '' : 's'} from your last shift`, `<p class="sub" style="margin-top:0"><b>Your last shift ended by the automatic clock-out with ${n === 1 ? 'this lead' : 'these leads'} not updated.</b> Pick what happened with each one to finish clocking in. Your clock-in time is kept from ${fmtT(inOpt.at || now())}, so this doesn’t make you late.</p>
+    ${due.map(lfuCard).join('')}<div class="acts"><button class="big go" data-act="lfuSave" disabled>Save and clock in</button><button class="big ghost" data-act="close">Close</button></div><p class="note" style="margin:8px 0 0"><b>You won’t be clocked in until these are saved.</b></p>`);
   modal(`${n} follow-up${n === 1 ? '' : 's'} to update`, `${autoAt ? `<p class="sub" style="margin-top:0"><b>Your shift closes automatically at ${fmtT(autoAt)}.</b> Update these leads now: this keeps coming back until every lead has an outcome.</p>` : ''}<p class="sub" style="margin-top:0">${end ? 'Before you end your shift, pick' : 'Pick'} what happened with each lead from the last 7 nights. A lead comes back on the night its follow-up is due.</p>
     ${due.map(lfuCard).join('')}<div class="acts"><button class="big go" data-act="lfuSave" disabled>${end ? 'Save and end shift' : 'Save'}</button>${end ? '<button class="big ghost" data-act="close">Keep working</button>' : ''}</div>`);
 }
@@ -2138,6 +2164,7 @@ async function lfuSave(el) {
   closeModal(); LFU_AT = 0; LFU_LIST = null; FUM.at = 0;
   toast(`Saved ${r.saved} follow-up${r.saved === 1 ? '' : 's'}.`);
   if (LFU.end) return IS_LIVE ? liveMe('out', 'fuok') : meAct('out', 'fuok');
+  if (LFU.inMode) return IS_LIVE ? liveMe('in', LFU.inMode) : meAct('in', LFU.inMode, 'fuok');
   render();
 }
 /* the shift card's "follow-ups tonight" panel (loads in the background, at most every 5 minutes) */
@@ -2181,7 +2208,9 @@ async function liveMe2(x, m) {
   let proof = {};
   if ((x === 'in' || x === 'mode') && mode === 'office') { toast('Checking you’re at the office…'); proof = await officeProof(); }
   const r = await tapi('team.clock', { act: x, mode, device: DEVICE, fp: await laptopPrint(), ua: navigator.userAgent, mobile: !!(navigator.userAgentData && navigator.userAgentData.mobile), ...proof });
-  if (!r.ok) { if (r.needFu) { const f = await tapi('team.fu'); if (f && f.ok && f.due && f.due.length) return lfuOpen(f.due, true); } return toast(r.message); }
+  if (!r.ok) { if (r.needFu) { const f = await tapi('team.fu'); if (f && f.ok && f.due && f.due.length) return lfuOpen(f.due, true); }
+    if (r.needFuIn && r.leads && r.leads.length) { FUM.at = 0; return lfuOpen(r.leads, false, 0, { mode, at: r.at || now() }); }
+    return toast(r.message); }
   closeModal();
   /* show the saved shift straight away from the reply; the full refresh runs in the background */
   if (r.day && r.day.ev && DB.night[ic.id]) { DB.night[ic.id].ev = r.day.ev.map(e => ({ ...e })).sort((p, q) => p.t - q.t); if (r.day.late > 0) DB.lateTonight[ic.id] = r.day.late; render(); }
@@ -2222,6 +2251,10 @@ if (IS_LIVE) document.addEventListener('click', async ev => {
     case 'fuTL': stop(); S.fuTL = S.fuTL === el.dataset.v ? '' : el.dataset.v; return render();
     case 'lfuList': stop(); return LFU_LIST && LFU_LIST.length ? lfuOpen(LFU_LIST, false) : null;
     case 'lfuMine': stop(); return FUM.r && FUM.r.tonight && FUM.r.tonight.length ? lfuOpen(FUM.r.tonight, false) : null;
+    case 'lfuPend': stop(); return FUM.r && FUM.r.pending && FUM.r.pending.length ? lfuOpen(FUM.r.pending, false) : null;
+    case 'fuExcuse': { stop(); if (!confirm('Excuse ' + el.dataset.n + '’s skipped follow-ups for ' + fmtDay(el.dataset.k) + '? They won’t need to update them before clocking in.')) return;
+      const r = await tapi('team.fuExcuse', { k: el.dataset.k, e: el.dataset.e }); if (!r || !r.ok) return toast((r && r.message) || 'That didn’t save. Try again.');
+      FUB.at = 0; toast('Excused.'); return render(); }
     case 'fixIn': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, mode: $('cm').value }), 'Clocked in.');
     case 'fixTimes': stop(); return done(await tapi('team.fix', { email: P(el.dataset.id).email, k: SHIFT, clockIn: $('ci').value, clockOut: $('co').value }), 'Times saved.');
     case 'rday': { stop(); const who = P(el.dataset.id), k = el.dataset.k, v = $('rv').value;
@@ -2448,6 +2481,8 @@ document.addEventListener('click', ev => {
     case 'lfuSave': lfuSave(el); break;
     case 'lfuList': if (LFU_LIST && LFU_LIST.length) lfuOpen(LFU_LIST, false); break;
     case 'lfuMine': if (FUM.r && FUM.r.tonight && FUM.r.tonight.length) lfuOpen(FUM.r.tonight, false); break;
+    case 'lfuPend': if (FUM.r && FUM.r.pending && FUM.r.pending.length) lfuOpen(FUM.r.pending, false); break;
+    case 'fuExcuse': protoApi('team.fuExcuse', { k: el.dataset.k, e: el.dataset.e }).then(() => { FUB.at = 0; toast('Excused ' + el.dataset.n + '.'); render(); }); break;
     case 'fuTab': S.fuTab = el.dataset.v; render(); break;
     case 'fuOut': S.fuOut = el.dataset.v; render(); break;
     case 'fuTL': S.fuTL = S.fuTL === el.dataset.v ? '' : el.dataset.v; render(); break;
