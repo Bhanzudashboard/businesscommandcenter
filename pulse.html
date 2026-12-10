@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revenue Pulse · Business Command Centre</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F3F5F9;--panel:#fff;--panel2:#F6F8FB;--line:#E3E8EF;--txt:#1F2A44;--mut:#5F6B82;--dim:#8A94A8;
+--accent:#2F5BEA;--accent-s:#EEF3FF;--accent-d:#2246C2;
+--mkt:#0EA5A0;--conv:#4F46E5;--ats:#A78BFA;--total:#E4572E;--ahead:#16A34A;
+--grn:#15803D;--grn-bg:#E8F7EE;--red:#C2410C;--red-bg:#FFF0E8;--amb:#A16207;--amb-bg:#FEF6E0;
+--r:20px;--rc:14px;--sh:0 14px 30px rgba(31,42,68,.06)}
+body{background:var(--bg);color:var(--txt);font:600 13px/1.5 'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:26px 28px 60px}
+.apptabs{background:#0e1d2a;display:flex;align-items:flex-end;gap:2px;padding:8px 22px 0;overflow-x:auto}
+.apptabs a{color:#b9c8d6;text-decoration:none;font:600 12.5px/1.5 'Quicksand',sans-serif;padding:8px 16px 9px;border-radius:8px 8px 0 0;white-space:nowrap}
+.apptabs a:hover{color:#fff;background:rgba(255,255,255,.06)}
+.apptabs a.on{background:var(--bg);color:var(--txt);font-weight:700}
+.protobar{background:#FEF6E0;color:#7A5A07;font-size:12px;padding:7px 22px;border-bottom:1px solid #F3DFA2}
+.vsw{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.vsw .seg button{padding:8px 18px}
+.tg table{font-size:12.5px}
+.tg td,.tg th{padding:6px 8px}
+.tg input{width:110px;font:600 12.5px 'Quicksand',sans-serif;text-align:right;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+.tg input:focus{outline:none;border-color:var(--accent)}
+.tg input.err{border-color:var(--red);background:var(--red-bg)}
+.tg td.auto{color:var(--mut)}
+.tg .na{color:var(--dim);font-size:11px}
+.tgbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tgbar select{font:700 13px 'Quicksand',sans-serif;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--txt)}
+.btn{border:0;border-radius:999px;font:700 12.5px 'Quicksand',sans-serif;padding:9px 18px;cursor:pointer}
+.btn.pri{background:var(--accent);color:#fff}.btn.sec2{background:var(--panel2);color:var(--txt);border:2px solid var(--line)}
+.tgnote{font-size:12px;color:var(--mut)}
+.gate{max-width:520px;margin:80px auto;text-align:center;background:#fff;border-radius:var(--r);padding:36px 28px;box-shadow:var(--sh)}
+.gate h1{margin-bottom:8px}.gate p{color:var(--mut);margin-bottom:18px}.gate #gbtn{display:flex;justify-content:center}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;display:none;z-index:50}
+.kicker{font-size:12px;font-weight:700;color:var(--accent)}
+h1{font-size:27px;font-weight:700;letter-spacing:-.02em;margin:4px 0 6px}
+h1 em{font-style:normal;color:var(--mut);font-weight:600}
+.lede{color:var(--mut);font-size:13.5px;max-width:100ch}
+.lede b{color:var(--txt)}
+.tabs{display:flex;gap:6px;margin:20px 0 0;border-bottom:2px solid var(--line)}
+.tabs button{border:0;background:transparent;font:700 14px 'Quicksand',sans-serif;color:var(--mut);padding:10px 18px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 18px;padding:12px 18px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);position:sticky;top:10px;z-index:10;box-shadow:0 4px 10px rgba(31,42,68,.05)}
+.grp{display:flex;align-items:center;gap:8px}
+.grp>span{font-size:11.5px;font-weight:700;color:var(--mut)}
+.seg{display:inline-flex;gap:2px;background:var(--panel2);border-radius:999px;padding:3px}
+.seg button{border:0;background:transparent;color:var(--txt);font:700 12.5px 'Quicksand',sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button:hover{background:#fff}
+.seg button.on{background:var(--accent);color:#fff}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap}
+.chips button{border:2px solid var(--line);background:#fff;color:var(--mut);font:700 12px 'Quicksand',sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}
+.chips button.on{border-color:var(--accent);background:var(--accent-s);color:var(--accent-d)}
+.chips button:disabled{opacity:.4;cursor:not-allowed}
+.chips .all{border-style:dashed}
+.chips .all.on{border-style:solid;background:var(--accent);border-color:var(--accent);color:#fff}
+.chips .hint{font-size:11.5px;color:var(--mut);align-self:center;margin-left:4px}
+.sec{background:var(--panel);border-radius:var(--r);padding:18px 20px 20px;box-shadow:var(--sh);margin-bottom:20px}
+.sec h2{font-size:16px;font-weight:700}
+.sub{color:var(--mut);font-size:12px;margin:3px 0 13px;max-width:110ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+.card{background:var(--panel2);border-radius:var(--rc);padding:14px 16px;min-width:0}
+.card .l{font-size:12px;font-weight:700;color:var(--mut)}
+.card .v{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.card .s{font-size:11.5px;color:var(--mut);margin-top:5px;line-height:1.4}
+.card.key{background:var(--panel2);outline:2px solid var(--line)}
+.card.key .v{color:var(--red)}.card.key .v.ok{color:var(--grn)}
+.bad{color:var(--red)}.ok{color:var(--grn)}.mut{color:var(--dim)}
+.grid2{display:grid;grid-template-columns:3fr 2fr;gap:20px}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:1000px){.grid2,.grid2e{grid-template-columns:1fr}}
+.chart{position:relative;width:100%}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.12);border-radius:8px;padding:6px 10px;font-size:11.5px;white-space:nowrap;display:none;z-index:5}
+.sbar{display:flex;height:34px;border-radius:999px;overflow:hidden;background:var(--panel2);margin-top:6px}
+.sbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden}
+.own{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.own .r{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--panel2);border-radius:12px}
+.own .r i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.own .r small{display:block;color:var(--mut);font-size:11px;margin-left:17px}
+.own .r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw{overflow-x:auto;border-radius:var(--rc);border:2px solid var(--panel2)}
+table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:700;color:var(--mut);text-align:right;padding:9px 8px;border-bottom:2px solid var(--line);white-space:nowrap;background:#fff;vertical-align:bottom}
+td{padding:8px 8px;border-bottom:1px solid var(--panel2);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover td{background:var(--panel2)}
+tr.gh td{background:var(--panel2);font-size:11.5px;font-weight:700;color:var(--txt)}
+tr.tot td{background:var(--panel2);font-weight:700;border-top:2px solid var(--line)}
+td.ind{padding-left:24px}
+th.bl,td.bl{border-left:2px solid var(--line)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-weight:700}
+.chip.g{background:var(--grn-bg);color:var(--grn)}.chip.a{background:var(--amb-bg);color:var(--amb)}.chip.r{background:var(--red-bg);color:var(--red)}
+.note{margin-top:12px;padding:10px 14px;border-radius:var(--rc);background:var(--panel2);border:2px solid var(--line);color:var(--txt);font-size:12px}
+.note:empty{display:none}
+.drv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:900px){.drv{grid-template-columns:1fr}}
+.drv .d{border-radius:var(--rc);padding:14px 16px;background:var(--panel2);border-left:5px solid var(--dim)}
+.drv .d.loss{border-left-color:#E4572E}.drv .d.gain{border-left-color:#16A34A}
+.drv .t{font-size:12px;font-weight:700;color:var(--mut)}
+.drv .m{font-size:19px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.drv .m small{font-size:12px;color:var(--mut);font-weight:600}
+.drv .e{margin-top:6px;font-size:12.5px}
+.drv .e b.loss{color:var(--red)}.drv .e b.gain{color:var(--grn)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+details{background:var(--panel);border-radius:var(--r);padding:14px 20px;box-shadow:var(--sh);font-size:12px;color:var(--mut);line-height:1.6}
+details summary{cursor:pointer;color:var(--txt);font-weight:700}
+details ul{margin:8px 0 0 18px}
+.foot{color:var(--dim);font-size:11px;margin-top:18px}
+@media print{.ctl{position:static}.sec{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="apptabs" aria-label="Command centre sections"><a href="https://bhanzudashboard.github.io/businesscommandcenter/" target="_top">Business Command Centre</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top">Daily KRA</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top">Team</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top">Predictive</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/pulse.html" target="_top" class="on" aria-current="page">Revenue Pulse</a></nav>
+<div id="gate"></div>
+<div class="wrap" id="app" style="display:none">
+  <div class="kicker">Sales leadership · US & Canada · Math + English</div>
+  <h1>Revenue Pulse <em>— revenue and units vs target</em></h1>
+  <div class="vsw"><div class="seg" id="segView"><button data-v="rep" class="on">Report</button><button data-v="tgt">Set targets</button></div><span class="tgbar"><span class="tgnote" id="asOf"></span><button class="btn sec2" id="btnRefresh">Refresh now</button></span></div>
+  <div id="viewTgt" style="display:none"></div>
+  <div id="viewRep">
+  <p class="lede" id="lede" style="margin-top:14px"></p>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="ctl">
+    <div class="grp" id="gDiv"><span>Division</span><div class="seg" id="segDiv">
+      <button data-d="US OTP" class="on">US · OTP</button><button data-d="US RP">US · RP</button><button data-d="CA">CA · RP + OTP</button><button data-d="ALL">All three</button></div></div>
+    <div class="grp" id="gEng" style="display:none"><span>Month</span><div class="seg" id="segEng"></div></div>
+    <div class="grp"><span>Lead month</span><div class="chips" id="chB"></div></div>
+    <div class="grp" id="gSrc"><span>Source</span><div class="chips" id="chS"></div></div>
+  </div>
+
+  <div class="sec">
+    <h2 id="hHead">Headline</h2>
+    <div class="sub" id="cardsSub"></div>
+    <div class="cards" id="cards"></div>
+    <div class="note" id="note"></div>
+  </div>
+
+  <div class="sec">
+    <h2>From target to achieved, step by step</h2>
+    <div class="sub">Start at the target, take off what was lost, add what was gained, and you land on what was achieved. Red = behind target (revenue lost), green = ahead (revenue gained).</div>
+    <div class="chart" id="br"></div>
+    <div class="drv" id="drv"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="sec">
+      <h2>How the gap adds up</h2>
+      <div class="sub">Each bar is <b>revenue (₹) lost or gained</b>, not the ATS itself: from fewer DCs than target (Marketing), from converting fewer of those DCs (Sales) and from a lower ticket size (Sales). Red = behind target, green = ahead; a bar going left is ahead.</div>
+      <div class="chart" id="wf"></div>
+      <div class="note" id="atsNote" style="background:var(--panel2);border-color:var(--line);color:var(--txt)"></div>
+    </div>
+    <div class="sec">
+      <h2>Who owns the gap</h2>
+      <div class="sub">Sales = conversion + ATS gaps. Marketing = revenue lost to fewer DCs.</div>
+      <div id="split"></div>
+    </div>
+  </div>
+
+  <div class="grid2e">
+    <div class="sec">
+      <h2>Revenue vs target by lead month</h2>
+      <div class="sub">Bar = achieved; the dark tick is the target.</div>
+      <div class="chart" id="bk"></div>
+    </div>
+    <div class="sec">
+      <h2>Units vs target by lead month</h2>
+      <div class="sub">Bar = units sold; the dark tick is the unit target.</div>
+      <div class="chart" id="bku"></div>
+    </div>
+  </div>
+  <div class="grid2e">
+    <div class="sec">
+      <h2>Where the funnel falls short</h2>
+      <div class="sub">Each measure as a % of its target, for the current selection. The line marks 100%.</div>
+      <div class="chart" id="fn"></div>
+    </div>
+    <div class="sec">
+      <h2>Revenue and units by source</h2>
+      <div class="sub">Achieved as a % of target, for each source in the selection.</div>
+      <div class="chart" id="srcPct"></div>
+    </div>
+  </div>
+
+  <div class="sec" id="secSrc">
+    <h2>By source</h2>
+    <div class="sub">Positive = behind target (red), negative = ahead (green).</div>
+    <div class="chart" id="srcChart" style="margin-bottom:12px"></div>
+    <div class="tw"><table id="bysrc"></table></div>
+  </div>
+
+  <div class="sec">
+    <h2>Bucket detail</h2>
+    <div class="sub" id="bucketSub"></div>
+    <div class="tw"><table id="buckets"></table></div>
+  </div>
+
+  </div>
+  <details>
+    <summary>How this is worked out</summary>
+    <ul>
+      <li><b>Targets</b> come from the Nov/Dec target file, by division (US OTP, US RP, CA), source and lead month. Webinar, Influencer and Referral are RP sources, so their targets sit under US RP (CA Referral under CA). Referral targets are monthly totals and are shown under Same Month.</li>
+      <li><b>The open month is month to date</b>: sales and demos up to 12 noon after the last complete night (a night closes at 12:30 PM the next day). Targets are pro-rated to that day; the full-month cards use the whole target.</li>
+      <li><b>Actuals</b> are rebuilt from the Master DB (Enrollment -RP, DC-RP, DC - ENG) every day at about 12:45 PM, or with <b>Refresh now</b>. Each month keeps its last numbers after the Master DB moves on.</li>
+      <li><b>OTP or RP</b> for a sale follows the product sold (RP Sale - Prod). Demos carry no product, so DCs follow the team that took the demo (Team Division). CA combines RP and OTP. Performance demos with no team recorded are left out.</li>
+      <li><b>Lead month</b>: Same Month = lead created this month. Previous Month = older lead with a demo this month. Rolling = older lead with no demo this month, so it has no DC target and its whole gap is Sales.</li>
+      <li><b>Units</b> use the Repeat column (½ for each half of a bundle). <b>Revenue</b> is the amount received in ₹, so RP counts the first instalment. One DC per student per demo date.</li>
+      <li>The gap split follows the Director View: Marketing = (DC target − DCs) × target conversion × target ATS; Sales · conversion = (DCs × target conversion − enrolments) × target ATS; Sales · ATS = the rest. <b>Marketing + Sales = total gap.</b> Revenue from a source with no target (for example Webinar in CA) is counted as achieved and reduces the Sales gap.</li>
+      <li>English sales and English demos (DC - ENG) are only on the English tab.</li>
+    </ul>
+  </details>
+  <div class="toast" id="toast"></div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+/* ── live data: Deficit.gs (deficit.get) ── */
+const LIVE = { ENDPOINT: '', CLIENT_ID: '' };   // blank = borrowed from kra.html on the same site
+if (!LIVE.ENDPOINT && /^https?:$/.test(location.protocol)) {
+  try { const x = new XMLHttpRequest(); x.open('GET', 'kra.html?k=' + Date.now(), false); x.send();
+    if (x.status === 200) { const ep = /ENDPOINT:\s*'([^']+)'/.exec(x.responseText), ci = /CLIENT_ID:\s*'([^']+)'/.exec(x.responseText);
+      if (ep && /\/exec\s*$/.test(ep[1])) LIVE.ENDPOINT = ep[1].trim(); if (ci) LIVE.CLIENT_ID = ci[1].trim(); } } catch (e) { }
+}
+const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let SESSION = store.get('team.session');
+async function api(action, payload = {}) {
+  if (window.__DEF) return window.__DEF.api(action, payload);   // local preview
+  try { const r = await fetch(LIVE.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, session: SESSION, ...payload }) });
+    const j = await r.json(); if (j && j.ok && j.session) { SESSION = j.session; store.set('team.session', SESSION); }
+    return j; } catch (e) { return { ok: false, message: 'Couldn’t reach the server. Check your connection and try again.' }; }
+}
+function gate(msg) {
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('gate').innerHTML = `<div class="gate"><h1>Revenue Pulse</h1><p>${esc(msg || 'Sign in with your expinfi.com account. Revenue Pulse is for the Super admin and admins.')}</p><div id="gbtn"></div></div>`;
+  if (!LIVE.CLIENT_ID) return;
+  const go = () => { google.accounts.id.initialize({ client_id: LIVE.CLIENT_ID, hd: 'expinfi.com', auto_select: true, callback: async c => {
+      document.getElementById('gbtn').innerHTML = '<p class="tgnote">Signing you in…</p>'; const r = await api('deficit.login', { idToken: c.credential });
+      if (!r.ok) return gate(r.message); start(r); } });
+    google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'filled_blue', size: 'large', shape: 'pill' }); };
+  if (window.google && google.accounts) go(); else { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = go; document.head.appendChild(s); }
+}
+async function boot() {
+  if (!window.__DEF && !LIVE.ENDPOINT) return gate('This page needs the web app link. Open it from the Business Command Centre site.');
+  if (!window.__DEF && !SESSION) return gate();
+  const r = await api('deficit.get');
+  if (r.auth === false) { store.del('team.session'); SESSION = null; return gate(); }
+  if (!r.ok) return gate(r.message);
+  start(r);
+}
+const DATA = { T: {}, A: {} };
+let LINES = [], TG = {}, SAVED = {}, WIN = null, BUILT = '', MONTH = {}, RMONTHS = [], TMONTHS = [], ROWS = {};
+const mName = m => ['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+const mShort = m => mName(m).slice(0, 3) + ' ' + m.slice(0, 4);
+const mAdd = (m, n) => { const d = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1 + n, 1)); return d.toISOString().slice(0, 7); };
+const fmtNight = k => { const d = new Date(k + 'T12:00:00Z'); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; };
+function deriveT(m) { const o = {}; Object.entries(TG[m] || {}).forEach(([k, v]) => { const u = +v.u || 0, r = +v.r || 0, d = +v.d || 0;
+  if (!u && !r) return; o[k] = [u || null, r, u ? r / u : null, d || null]; }); return o; }
+function load(d) {
+  LINES = d.lines; TG = JSON.parse(JSON.stringify(d.targets || {})); SAVED = d.saved || {}; DATA.A = d.actuals || {}; WIN = d.window; BUILT = d.built || '';
+  RMONTHS = Object.keys(TG).filter(m => m < WIN.month || (m === WIN.month && WIN.day > 0)).sort();
+  MONTH = {}; DATA.T = {}; ROWS = {};
+  RMONTHS.forEach(m => { const full = m < WIN.month || WIN.day >= WIN.days;
+    MONTH[m] = full ? { label: mShort(m), f: 1, full: true } : { label: mShort(m) + ' MTD', f: WIN.day / WIN.days, full: false, day: WIN.day, days: WIN.days, name: mName(m).split(' ')[0] };
+    DATA.T[m] = deriveT(m); ROWS[m] = rowsFor(m); });
+  const tm = new Set(Object.keys(TG)); tm.add(WIN.month); tm.add(mAdd(WIN.month, 1));
+  TMONTHS = [...tm].sort().map(m => [m, mName(m)]);
+}
+function start(d) {
+  load(d);
+  document.getElementById('gate').innerHTML = ''; document.getElementById('app').style.display = '';
+  if (!RMONTHS.includes(st.tab) && st.tab !== 'eng') st.tab = RMONTHS[RMONTHS.length - 1] || '';
+  if (!RMONTHS.includes(st.eng)) st.eng = RMONTHS[RMONTHS.length - 1] || '';
+  if (!TMONTHS.some(x => x[0] === TM)) TM = WIN.month;
+  drawTabs(); render();
+}
+function drawTabs() {
+  document.getElementById('tabs').innerHTML = RMONTHS.map(m => `<button data-t="${m}" class="${st.tab === m ? 'on' : ''}">${mName(m)}${MONTH[m].full ? '' : ' · MTD'}</button>`).join('') + `<button data-t="eng" class="${st.tab === 'eng' ? 'on' : ''}">English</button>`;
+  document.getElementById('segEng').innerHTML = RMONTHS.map(m => `<button data-m="${m}" class="${st.eng === m ? 'on' : ''}">${MONTH[m].label}</button>`).join('');
+  document.getElementById('asOf').textContent = `Numbers to the night of ${fmtNight(WIN.night)}${BUILT ? ' · rebuilt ' + BUILT : ''}`;
+  document.getElementById('foot').textContent = `Actuals: US Master DB, rebuilt daily at about 12:45 PM (last: ${BUILT || '—'}). November 2026 actuals come from the November Master DB file. Targets: entered on Set targets.`;
+}
+const BUCKETS = ['Same Month','Previous Month','Rolling'];
+const SOURCES = ['PM','Webinar','Influencer','Referral'];
+const DIVSRC = {'US OTP':['PM'],'US RP':SOURCES,'CA':SOURCES,'ALL':SOURCES,'English':['All']};
+const DIVNAME = {'US OTP':'US · OTP','US RP':'US · RP','CA':'CA · RP + OTP','ALL':'US + CA (all three)','English':'English'};
+const F = {
+  inr: v => v == null || !isFinite(v) ? '—' : (v < -0.5 ? '−' : '') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN'),
+  num: v => v == null || !isFinite(v) ? '—' : (Math.abs(v - Math.round(v)) < .05 ? Math.round(v) : v.toFixed(1)).toLocaleString('en-IN'),
+  pct: v => v == null || !isFinite(v) ? '—' : v.toFixed(1) + '%',
+  short: v => { if (!isFinite(v)) return '—'; const a = Math.abs(v), s = v < -0.5 ? '−' : ''; return s + '₹' + (a >= 1e7 ? (a/1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (a/1e5).toFixed(1) + 'L' : Math.round(a/1e3) + 'K'); }
+};
+const st = {tab:'', div:'US OTP', eng:'', b:new Set(BUCKETS), s:new Set(SOURCES)};
+
+/* one row per division | source | lead month, with the gap split */
+function rowsFor(m) {
+  const T = DATA.T[m] || {}, A = DATA.A[m] || {}, f = MONTH[m].f, keys = new Set([...Object.keys(T), ...Object.keys(A)]);
+  return [...keys].map(k => {
+    const [div, src, b] = k.split('|'), t = T[k] || [null, 0, null, null], a = A[k] || [0, 0, 0];
+    const r = {div, src, b, uT: t[0] == null ? null : t[0] * f, rT: t[1] * f, aT: t[2], dT: t[3] == null ? null : t[3] * f, dA: a[0], uA: a[1], rA: a[2]};
+    const gap = r.rT - r.rA;
+    if (!r.rT) { r.mofu = 0; r.conv = gap; r.ats = 0; }
+    else if (r.dT) { const cT = r.uT / r.dT; r.mofu = (r.dT - r.dA) * cT * r.aT; r.conv = (r.dA * cT - r.uA) * r.aT; r.ats = gap - r.mofu - r.conv; }
+    else if (r.uT != null) { r.mofu = 0; r.conv = (r.uT - r.uA) * r.aT; r.ats = gap - r.conv; }
+    else { r.mofu = 0; r.conv = gap; r.ats = 0; }
+    r.gap = gap; return r;
+  });
+}
+const month = () => st.tab === 'eng' ? st.eng : st.tab;
+const div = () => st.tab === 'eng' ? 'English' : st.div;
+function sel() {
+  const d = div(), srcs = DIVSRC[d];
+  return ROWS[month()].filter(r => (d === 'ALL' ? r.div !== 'English' : r.div === d) && st.b.has(r.b) && (d === 'English' || (srcs.includes(r.src) && st.s.has(r.src))));
+}
+function tot(rs) {
+  const s = {rT:0,rA:0,mofu:0,conv:0,ats:0,uT:0,uA:0,dT:0,dA:0,dTu:0,uTd:0,dAd:0,uAd:0};
+  rs.forEach(r => { s.rT += r.rT; s.rA += r.rA; s.mofu += r.mofu; s.conv += r.conv; s.ats += r.ats; s.uT += r.uT || 0; s.uA += r.uA; s.dA += r.dA;
+    if (r.dT) { s.dT += r.dT; s.uTd += r.uT; s.uAd += r.uA; s.dAd += r.dA; } });
+  s.gap = s.rT - s.rA; s.sales = s.conv + s.ats; s.pct = s.rT ? s.rA / s.rT * 100 : null;
+  s.atsT = s.uT ? rs.reduce((a, r) => a + (r.uT ? r.uT * r.aT : 0), 0) / s.uT : null; s.atsA = s.uA ? s.rA / s.uA : null;
+  s.cT = s.dT ? s.uTd / s.dT * 100 : null; s.cA = s.dAd ? s.uAd / s.dAd * 100 : null;
+  return s;
+}
+const fullTarget = () => { const d = div(), T = DATA.T[month()] || {}, srcs = DIVSRC[d];
+  return Object.entries(T).filter(([k]) => { const [dv, sr, b] = k.split('|'); return (d === 'ALL' ? dv !== 'English' : dv === d) && st.b.has(b) && (d === 'English' || (srcs.includes(sr) && st.s.has(sr))); }).reduce((a, [, v]) => a + v[1], 0); };
+
+function card(l, v, sub, cls = '', vcls = '') { return `<div class="card ${cls}"><div class="l">${l}</div><div class="v ${vcls}">${v}</div><div class="s">${sub}</div></div>`; }
+function gapCell(v, extra = '') { if (v == null || !isFinite(v)) return `<td class="mut ${extra}">—</td>`; const c = v > 0.5 ? 'bad' : v < -0.5 ? 'ok' : 'mut'; return `<td class="${c} ${extra}">${F.inr(v)}</td>`; }
+const chipCls = (a, t) => !t ? '' : a / t >= 1 ? 'g' : 'r';
+const selText = () => { const b = [...st.b], s = [...st.s].filter(x => DIVSRC[div()].includes(x));
+  return `${b.length === 3 ? 'all lead months' : b.join(' + ')}${div() === 'English' ? '' : ' · ' + (s.length === DIVSRC[div()].length ? 'all sources' : s.join(' + '))}`; };
+
+function render() {
+  if (!RMONTHS.length) { document.getElementById('lede').textContent = 'No targets yet. Open Set targets to add this month’s.'; return; }
+  const m = month(), M = MONTH[m], d = div(), s = tot(sel());
+  // controls
+  document.getElementById('gDiv').style.display = st.tab === 'eng' ? 'none' : '';
+  document.getElementById('gEng').style.display = st.tab === 'eng' ? '' : 'none';
+  document.getElementById('gSrc').style.display = st.tab === 'eng' ? 'none' : '';
+  document.getElementById('secSrc').style.display = st.tab === 'eng' ? 'none' : '';
+  document.getElementById('chB').innerHTML = BUCKETS.map(b => `<button data-b="${b}" class="${st.b.has(b) ? 'on' : ''}">${b}</button>`).join('') + `<button class="all ${st.b.size === 3 ? 'on' : ''}" data-b="*">All together</button>`;
+  const srcs = DIVSRC[d];
+  const allSrc = srcs.every(x => st.s.has(x));
+  document.getElementById('chS').innerHTML = srcs.length === 1
+    ? `<button class="on" data-s="PM">Performance (PM)</button><span class="hint">Webinar, Influencer and Referral sales all count as RP, so they're under US · RP.</span>`
+    : srcs.map(x => `<button data-s="${x}" class="${st.s.has(x) ? 'on' : ''}">${x === 'PM' ? 'Performance (PM)' : x}</button>`).join('') + `<button class="all ${allSrc ? 'on' : ''}" data-s="*">All sources</button>`;
+  // story
+  const mofuAhead = s.mofu < 0, salesAhead = s.sales < 0, big = s.conv >= s.ats ? 'conversion' : 'ticket size (ATS)';
+  const head = `${M.label} · ${DIVNAME[d]}: <b>${F.inr(s.rA)}</b> achieved against a target${M.full ? '' : ' to date'} of <b>${F.inr(s.rT)}</b> (${F.pct(s.pct)}). `;
+  document.getElementById('lede').innerHTML = !s.rT ? `${M.label} · ${DIVNAME[d]}: no target for this selection. Achieved <b>${F.inr(s.rA)}</b>.` :
+    s.gap <= 0 ? head + `<b>Ahead by ${F.inr(-s.gap)}</b>.` :
+    mofuAhead ? head + `The whole <b>${F.inr(s.gap)}</b> gap sits with Sales (<b>${F.inr(s.sales)}</b>), mostly ${big}. Marketing delivered more DCs than target, worth ${F.inr(-s.mofu)}.` :
+    salesAhead ? head + `The <b>${F.inr(s.gap)}</b> gap comes from fewer DCs: Marketing is short by <b>${F.inr(s.mofu)}</b>. Sales won back <b>${F.inr(-s.sales)}</b> of it by converting better than target${s.ats > 0 ? `, though a lower ATS cost ${F.inr(s.ats)}` : ''}.` :
+    head + `Of the <b>${F.inr(s.gap)}</b> gap, Sales owns <b>${F.inr(s.sales)}</b> (${F.pct(s.sales / s.gap * 100)}), mostly ${big}, and Marketing owns <b>${F.inr(s.mofu)}</b> (${F.pct(s.mofu / s.gap * 100)}).`;
+  document.getElementById('hHead').textContent = `${DIVNAME[d]} · ${M.label}`;
+  document.getElementById('cardsSub').textContent = (M.full ? 'Full-month targets' : `Targets pro-rated to day ${M.day} of ${M.days}`) + ' · ' + selText() + '.';
+  let h = '';
+  h += card(M.full ? 'Target' : 'Target to date', F.inr(s.rT), `${F.num(s.uT)} units · ${s.dT ? F.num(s.dT) + ' DCs' : 'no DC target'}`);
+  h += card('Achieved', F.inr(s.rA), `${F.pct(s.pct)} of target · ${F.num(s.uA)} units · ${F.num(s.dA)} DCs`, '', s.pct >= 100 ? 'ok' : '');
+  if (s.uT) h += card('Units', `${F.num(s.uA)} <small style="font-size:13px;color:var(--mut)">of ${F.num(s.uT)}</small>`, `${F.pct(s.uA / s.uT * 100)} of unit target · ${s.uA >= s.uT ? F.num(s.uA - s.uT) + ' ahead' : F.num(s.uT - s.uA) + ' short'}`, '', s.uA >= s.uT ? 'ok' : 'bad');
+  h += card(M.full ? 'Gap to target' : 'Gap to date', s.gap < 0 ? F.inr(-s.gap) + ' ahead' : F.inr(s.gap), s.gap < 0 ? 'Ahead of target' : `${F.pct(100 - (s.pct || 0))} short`, '', s.gap > 0 ? 'bad' : 'ok');
+  h += card('Sales gap', salesAhead ? F.inr(-s.sales) + ' ahead' : F.inr(s.sales), `Conversion ${F.inr(s.conv)} + ticket size ${F.inr(s.ats)} (revenue effect)`, 'key', salesAhead ? 'ok' : '');
+  h += card('Marketing gap', mofuAhead ? F.inr(-s.mofu) + ' ahead' : F.inr(s.mofu), mofuAhead ? 'More DCs than target' : 'Fewer DCs, at target conversion and ATS', '', mofuAhead ? 'ok' : s.mofu > 0 ? 'bad' : '');
+  if (!M.full) { const ft = fullTarget(), left = ft - s.rA, dl = M.days - M.day;
+    h += card('Full-month target', F.inr(ft), `${F.pct(s.rA / ft * 100)} achieved · ${F.inr(left)} still to go`);
+    h += card('Needed per day', F.inr(left / dl), `Over the ${dl} days left in ${M.name} · so far ${F.inr(s.rA / M.day)}/day`); }
+  document.getElementById('cards').innerHTML = h;
+  const untarg = sel().filter(r => !r.rT && r.rA);
+  document.getElementById('note').innerHTML = untarg.length ? `No target, counted as achieved: ${untarg.map(r => `${r.src} ${r.b} ${F.inr(r.rA)}`).join(' · ')}.` : '';
+  bridge(s); wf(s); split(s); bk('bk', 'r'); bk('bku', 'u'); fn(s); srcPct(); bySrc(); buckets();
+}
+
+function hoverTips(el, items) {
+  const tip = el.querySelector('.tip');
+  el.querySelectorAll('[data-i]').forEach(r => {
+    r.addEventListener('mousemove', e => { const b = el.getBoundingClientRect(); tip.style.display = 'block';
+      tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 240) + 'px'; tip.style.top = (e.clientY - b.top + 12) + 'px'; tip.textContent = items[+r.dataset.i]; });
+    r.addEventListener('mouseleave', () => tip.style.display = 'none');
+  });
+}
+function ticks(lo, hi) { const raw = (hi - lo) / 5 || 1, mag = Math.pow(10, Math.floor(Math.log10(raw))), nr = raw / mag; const step = (nr <= 1 ? 1 : nr <= 2 ? 2 : nr <= 5 ? 5 : 10) * mag; const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step * .01; v += step) t.push(v); return t; }
+
+function wf(s) {
+  const el = document.getElementById('wf');
+  const sg = v => v > 0.5 ? '#E4572E' : v < -0.5 ? '#16A34A' : '#94A3B8';
+  const steps = [{k:'Fewer DCs · Mktg', v:s.mofu}, {k:'Conversion · Sales', v:s.conv}, {k:'Ticket size · Sales', v:s.ats}, {k:'Gap to target', v:s.gap, total:true}];
+  steps.forEach(t => t.c = sg(t.v));
+  let run = 0; steps.forEach(t => { if (t.total) { t.a = 0; t.b = t.v; } else { t.a = run; run += t.v; t.b = run; } });
+  const W = Math.max(320, el.clientWidth || 640), rowH = 52, m = {l:160, r:80, t:8, b:28}, H = steps.length * rowH + m.t + m.b;
+  let lo = Math.min(0, ...steps.map(t => Math.min(t.a, t.b))), hi = Math.max(0, ...steps.map(t => Math.max(t.a, t.b))); if (hi === lo) hi = lo + 1;
+  const x = v => m.l + (v - lo) / (hi - lo) * (W - m.l - m.r), bh = rowH * .6;
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Gap waterfall">`;
+  ticks(lo, hi).forEach(v => { svg += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#EDF0F5"/><text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">${F.short(v)}</text>`; });
+  svg += `<line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${H - m.b}" stroke="#5F6B82" stroke-width="1.5"/>`;
+  steps.forEach((t, i) => { const y = m.t + i * rowH + (rowH - bh) / 2, x0 = x(Math.min(t.a, t.b)), w = Math.max(2, Math.abs(x(t.b) - x(t.a)));
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${t.k}</text>`;
+    svg += `<rect data-i="${i}" x="${x0}" y="${y}" width="${w}" height="${bh}" rx="5" style="fill:${t.c}"/>`;
+    const left = t.v < 0 && x0 - 56 > m.l, lx = left ? x0 - 6 : x(Math.max(t.a, t.b)) + 6;
+    svg += `<text x="${lx}" y="${y + bh / 2}" dy=".35em" text-anchor="${left ? 'end' : 'start'}" font-size="11.5" font-weight="700" fill="#1F2A44">${F.short(t.v)}</text>`;
+    if (i < steps.length - 2) svg += `<line x1="${x(t.b)}" x2="${x(t.b)}" y1="${y + bh}" y2="${y + rowH}" stroke="#8A94A8" stroke-dasharray="3 3"/>`; });
+  el.innerHTML = svg + '</svg><div class="tip"></div>';
+  atsNote(s);
+  hoverTips(el, steps.map(t => `${t.k}: ${F.inr(t.v)}${t.v < 0 && !t.total ? ' (ahead — reduces the gap)' : ''}`));
+}
+
+/* ATS = revenue ÷ units. The ticket-size bar is the revenue effect of each lead month's ATS vs its own target, so the overall ATS can look on target while a bucket is short (mix). */
+function atsNote(s) {
+  const d = div(), all = ROWS[month()], srcs = DIVSRC[d];
+  const parts = BUCKETS.filter(b => st.b.has(b)).map(b => { const t = tot(all.filter(r => (d === 'ALL' ? r.div !== 'English' : r.div === d) && r.b === b && (d === 'English' || (srcs.includes(r.src) && st.s.has(r.src)))));
+    return t.uA && t.atsT ? `${b} ${F.inr(t.atsA)} vs ${F.inr(t.atsT)} (${F.num(t.uA)} units → ${t.ats > 0 ? F.short(t.ats) + ' lost' : F.short(-t.ats) + ' gained'})` : ''; }).filter(Boolean);
+  document.getElementById('atsNote').innerHTML = s.uA ? `<b>ATS = revenue ÷ units: ${F.inr(s.atsA)}</b> (${F.inr(s.rA)} ÷ ${F.num(s.uA)} units) against a target of ${F.inr(s.atsT)}. The ticket-size bar is (target ATS − actual ATS) × units, worked out for each lead month: ${parts.join(' · ')}.` + (s.ats > 0 && s.atsA >= s.atsT ? ' Overall ATS is on target only because of the mix: fewer low-ticket Rolling sales than planned.' : '') : '';
+}
+/* simple view: vertical bridge from target to achieved, plus one tile per driver */
+function bridge(s) {
+  const el = document.getElementById('br');
+  const steps = [{k:'Target', v:s.rT, tot:true, c:'#94A3B8'}, {k:'DCs', v:-s.mofu}, {k:'Conversion', v:-s.conv}, {k:'Ticket size', v:-s.ats}, {k:'Achieved', v:s.rA, tot:true, c:s.rA >= s.rT ? '#16A34A' : '#E4572E'}];
+  let run = 0; steps.forEach(t => { if (t.tot) { t.a = 0; t.b = t.v; run = t.v; } else { t.a = run; run += t.v; t.b = run; t.c = t.v >= 0 ? '#16A34A' : '#E4572E'; } });
+  const W = Math.max(320, el.clientWidth || 900), H = 330, m = {l:20, r:20, t:46, b:50};
+  const hi = Math.max(...steps.map(t => Math.max(t.a, t.b))) * 1.04, lo = Math.min(0, ...steps.map(t => Math.min(t.a, t.b)));
+  const y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b), cw = (W - m.l - m.r) / steps.length, bw = Math.min(110, cw * .56);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Target to achieved bridge">`;
+  svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#CBD3E1"/>`;
+  steps.forEach((t, i) => { const cx = m.l + cw * i + cw / 2, top = y(Math.max(t.a, t.b)), h = Math.max(3, Math.abs(y(t.a) - y(t.b)));
+    svg += `<rect data-i="${i}" x="${cx - bw / 2}" y="${top}" width="${bw}" height="${h}" rx="6" fill="${t.c}"/>`;
+    const lab = t.tot ? F.short(t.v) : (t.v >= 0 ? '+' : '') + F.short(t.v);
+    svg += `<text x="${cx}" y="${top - 8}" text-anchor="middle" font-size="14" font-weight="700" fill="${t.tot ? '#1F2A44' : t.c}">${lab}</text>`;
+    svg += `<text x="${cx}" y="${H - m.b + 20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2A44">${t.k}</text>`;
+    if (!t.tot) svg += `<text x="${cx}" y="${H - m.b + 36}" text-anchor="middle" font-size="11" fill="#5F6B82">${t.v >= 0 ? 'gained' : 'lost'}</text>`;
+    if (t.tot && i) svg += `<text x="${cx}" y="${H - m.b + 36}" text-anchor="middle" font-size="11" fill="#5F6B82">${F.pct(s.pct)} of target</text>`;
+    if (i < steps.length - 1) { const nx = m.l + cw * (i + 1) + cw / 2 - bw / 2; svg += `<line x1="${cx + bw / 2}" x2="${nx}" y1="${y(t.b)}" y2="${y(t.b)}" stroke="#8A94A8" stroke-dasharray="3 3"/>`; } });
+  el.innerHTML = svg + '</svg><div class="tip"></div>';
+  hoverTips(el, steps.map(t => t.tot ? `${t.k}: ${F.inr(t.v)}` : `${t.k}: ${t.v >= 0 ? 'gained' : 'lost'} ${F.inr(Math.abs(t.v))}`));
+  // driver tiles: the metric that moved and what it cost or earned
+  const roll = st.b.has('Rolling') ? tot(sel().filter(r => r.b === 'Rolling')) : null;
+  const tile = (title, metric, money, extra) => { const cls = money > 0.5 ? 'gain' : money < -0.5 ? 'loss' : '';
+    return `<div class="d ${cls}"><div class="t">${title}</div><div class="m">${metric}</div><div class="e">${Math.abs(money) < 0.5 ? 'No effect' : `<b class="${cls}">${money > 0 ? '+' : '−'}${F.inr(Math.abs(money))}</b> ${money > 0 ? 'gained' : 'lost'}`}${extra ? ' · ' + extra : ''}</div></div>`; };
+  const dd = s.dA - s.dT;
+  document.getElementById('drv').innerHTML =
+    tile('DCs (Marketing)', s.dT ? `${F.num(s.dA)} <small>of ${F.num(s.dT)} target</small>` : '<small>no DC target</small>', -s.mofu, s.dT ? `${dd >= 0 ? '+' : ''}${F.num(dd)} DCs` : '') +
+    tile('Conversion (Sales)', s.cT ? `${F.pct(s.cA)} <small>DC2E vs ${F.pct(s.cT)} target</small>` : `${F.num(s.uA)} <small>units of ${F.num(s.uT)}</small>`, -s.conv, roll && roll.uT ? `Rolling ${F.num(roll.uA)} of ${F.num(roll.uT)} units` : '') +
+    tile('Ticket size (Sales)', `${F.inr(s.atsA)} <small>ATS vs ${F.inr(s.atsT)} target</small>`, -s.ats, 'by lead month, see note below');
+}
+function split(s) {
+  const el = document.getElementById('split'); let bar;
+  if (s.gap > 0 && s.mofu >= 0 && s.sales >= 0) { const sp = s.sales / s.gap * 100, mp = 100 - sp;
+    bar = `<div class="sbar"><div style="width:${sp}%;background:#C2410C">${sp > 12 ? 'Sales ' + F.pct(sp) : ''}</div><div style="width:${mp}%;background:#F08A6C">${mp > 12 ? 'Marketing ' + F.pct(mp) : ''}</div></div>`; }
+  else if (s.gap > 0 && s.sales > 0) bar = `<div class="sbar"><div style="width:100%;background:#C2410C">Sales owns all of it</div></div>`;
+  else if (s.gap > 0) bar = `<div class="sbar"><div style="width:100%;background:#F08A6C">Marketing owns all of it</div></div>`;
+  else bar = `<div class="sbar"><div style="width:100%;background:var(--ahead)">Ahead of target</div></div>`;
+  el.innerHTML = bar + `<div class="own">
+    <div class="r"><span><i style="background:${s.sales > 0 ? '#E4572E' : '#16A34A'}"></i>Sales<small>conversion ${F.inr(s.conv)} · ticket size ${F.inr(s.ats)}</small></span><b class="${s.sales > 0 ? 'bad' : 'ok'}">${F.inr(s.sales)}</b></div>
+    <div class="r"><span><i style="background:${s.mofu > 0 ? '#E4572E' : '#16A34A'}"></i>Marketing<small>${s.mofu < 0 ? 'ahead of DC target' : 'fewer DCs than target'} · ${F.num(s.dA)} of ${F.num(s.dT)} DCs</small></span><b class="${s.mofu > 0 ? 'bad' : 'ok'}">${F.inr(s.mofu)}</b></div>
+    <div class="r"><span><i style="background:${s.gap > 0 ? '#E4572E' : '#16A34A'}"></i>Gap to target<small>Sales + Marketing</small></span><b class="${s.gap > 0 ? 'bad' : 'ok'}">${F.inr(s.gap)}</b></div></div>`;
+}
+
+function bk(id, f) {
+  const el = document.getElementById(id), d = div(), all = ROWS[month()], srcs = DIVSRC[d], U = f === 'u';
+  const items = BUCKETS.filter(b => st.b.has(b)).map(b => { const t = tot(all.filter(r => (d === 'ALL' ? r.div !== 'English' : r.div === d) && r.b === b && (d === 'English' || (srcs.includes(r.src) && st.s.has(r.src))))); return {b, t}; });
+  const W = Math.max(300, el.clientWidth || 500), rowH = 58, m = {l:110, r:20, t:6, b:26}, H = items.length * rowH + m.t + m.b;
+  const hi = Math.max(1, ...items.map(i => Math.max(U ? i.t.uT : i.t.rT, U ? i.t.uA : i.t.rA))) * 1.05, x = v => m.l + v / hi * (W - m.l - m.r);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Revenue vs target by lead month">`;
+  ticks(0, hi).forEach(v => { svg += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#EDF0F5"/><text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">${U ? F.num(v) : F.short(v)}</text>`; });
+  items.forEach((it, i) => { const tT = U ? it.t.uT : it.t.rT, tA = U ? it.t.uA : it.t.rA, fm = U ? F.num : F.short, y = m.t + i * rowH + 10, bh = 22, p = tT ? tA / tT : null, c = p == null ? '#94A3B8' : p >= 1 ? '#16A34A' : '#E4572E';
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${it.b}</text>`;
+    svg += `<rect x="${m.l}" y="${y}" width="${x(hi / 1.05) - m.l}" height="${bh}" rx="5" fill="#F1F4F9"/>`;
+    svg += `<rect data-i="${i}" x="${m.l}" y="${y}" width="${Math.max(2, x(tA) - m.l)}" height="${bh}" rx="5" fill="${c}"/>`;
+    if (tT) svg += `<line x1="${x(tT)}" x2="${x(tT)}" y1="${y - 5}" y2="${y + bh + 5}" stroke="#1F2A44" stroke-width="3"/>`;
+    svg += `<text x="${m.l}" y="${y + bh + 15}" font-size="11" fill="#5F6B82">${fm(tA)}${U ? ' units' : ''} of ${fm(tT)} · <tspan font-weight="700" fill="#1F2A44">${p == null ? 'no target' : F.pct(p * 100)}</tspan></text>`; });
+  el.innerHTML = svg + '</svg><div class="tip"></div>';
+  hoverTips(el, items.map(i => `${i.b}: ${F.inr(i.t.rA)} achieved vs ${F.inr(i.t.rT)} target · ${F.num(i.t.uA)} of ${F.num(i.t.uT)} units`));
+}
+
+function fn(s) {
+  const el = document.getElementById('fn');
+  const ms = [['DCs', s.dA, s.dT, F.num], ['DC2E %', s.cA, s.cT, F.pct], ['Units', s.uA, s.uT, F.num], ['ATS', s.atsA, s.atsT, F.inr], ['Revenue', s.rA, s.rT, F.short]]
+    .filter(x => x[2]).map(x => ({k:x[0], a:x[1], t:x[2], p:x[1] / x[2] * 100, f:x[3]}));
+  const W = Math.max(300, el.clientWidth || 500), rowH = 40, m = {l:80, r:70, t:6, b:26}, H = ms.length * rowH + m.t + m.b;
+  const hi = Math.max(120, ...ms.map(x => x.p)) , x = v => m.l + v / hi * (W - m.l - m.r);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Funnel attainment">`;
+  [0, 50, 100].concat(hi > 150 ? [150] : []).forEach(v => svg += `<text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">${v}%</text>`);
+  ms.forEach((it, i) => { const y = m.t + i * rowH + 8, bh = 20, c = it.p >= 100 ? '#16A34A' : '#E4572E';
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${it.k}</text>`;
+    svg += `<rect data-i="${i}" x="${m.l}" y="${y}" width="${Math.max(2, x(it.p) - m.l)}" height="${bh}" rx="5" fill="${c}"/>`;
+    svg += `<text x="${x(it.p) + 6}" y="${y + bh / 2}" dy=".35em" font-size="11.5" font-weight="700" fill="#1F2A44">${it.p.toFixed(0)}%</text>`; });
+  svg += `<line x1="${x(100)}" x2="${x(100)}" y1="${m.t}" y2="${H - m.b}" stroke="#1F2A44" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  el.innerHTML = svg + '</svg><div class="tip"></div>';
+  hoverTips(el, ms.map(x => `${x.k}: ${x.f(x.a)} vs target ${x.f(x.t)}`));
+}
+
+/* revenue % and units % of target, per source */
+function srcPct() {
+  const el = document.getElementById('srcPct'), d = div(), all = ROWS[month()];
+  const srcs = d === 'English' ? ['All'] : DIVSRC[d].filter(x => st.s.has(x));
+  const L = srcs.map(x => ({src:x, t:tot(all.filter(r => (d === 'ALL' ? r.div !== 'English' : r.div === d) && r.src === x && st.b.has(r.b)))})).filter(o => o.t.rT || o.t.uT);
+  const W = Math.max(300, el.clientWidth || 500), rowH = 56, m = {l:120, r:60, t:4, b:30}, H = L.length * rowH + m.t + m.b;
+  const ps = L.flatMap(o => [o.t.rT ? o.t.rA / o.t.rT * 100 : 0, o.t.uT ? o.t.uA / o.t.uT * 100 : 0]), hi = Math.max(120, ...ps), x = v => m.l + v / hi * (W - m.l - m.r);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Revenue and units % of target by source">`, tips = [];
+  L.forEach((o, i) => { const y = m.t + i * rowH + 6, nm = o.src === 'PM' ? 'Performance (PM)' : o.src === 'All' ? 'English' : o.src;
+    svg += `<text x="${m.l - 10}" y="${y + 18}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${nm}</text>`;
+    [['Revenue', o.t.rA, o.t.rT, F.short], ['Units', o.t.uA, o.t.uT, F.num]].forEach(([k, a, t, fm], j) => { const yy = y + j * 20, p = t ? a / t * 100 : null;
+      if (p == null) { svg += `<text x="${m.l}" y="${yy + 8}" dy=".35em" font-size="10.5" fill="#8A94A8">${k}: no target</text>`; return; }
+      tips.push(`${nm} · ${k}: ${fm(a)} of ${fm(t)} (${p.toFixed(0)}%)`);
+      svg += `<rect data-i="${tips.length - 1}" x="${m.l}" y="${yy}" width="${Math.max(2, x(p) - m.l)}" height="16" rx="4" fill="${p >= 100 ? '#16A34A' : '#E4572E'}" opacity="${j ? .7 : 1}"/>`;
+      svg += `<text x="${Math.max(x(p), x(100)) + 8}" y="${yy + 8}" dy=".35em" font-size="11" font-weight="700" fill="#1F2A44">${k} ${p.toFixed(0)}%</text>`; }); });
+  svg += `<line x1="${x(100)}" x2="${x(100)}" y1="0" y2="${H - m.b + 6}" stroke="#1F2A44" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x(100)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">100%</text>`;
+  el.innerHTML = L.length ? svg + '</svg><div class="tip"></div>' : '<p class="tgnote">No targets for this selection.</p>';
+  hoverTips(el, tips);
+}
+function bySrc() {
+  if (st.tab === 'eng') return;
+  const d = div(), all = ROWS[month()], srcs = DIVSRC[d].filter(x => st.s.has(x));
+  const L = srcs.map(x => ({src:x, t:tot(all.filter(r => (d === 'ALL' ? r.div !== 'English' : r.div === d) && r.src === x && st.b.has(r.b)))})).filter(o => o.t.rT || o.t.rA);
+  // diverging chart of gap by source
+  const el = document.getElementById('srcChart'), W = Math.max(300, el.clientWidth || 600), rowH = 34, m = {l:140, r:90, t:4, b:4}, H = L.length * rowH + m.t + m.b;
+  const ext = Math.max(1, ...L.map(o => Math.abs(o.t.gap))), lo = Math.min(0, ...L.map(o => o.t.gap)), hi = Math.max(0, ...L.map(o => o.t.gap)) || 1;
+  const x = v => m.l + (v - lo) / ((hi - lo) || 1) * (W - m.l - m.r);
+  let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Gap by source">`;
+  L.forEach((o, i) => { const y = m.t + i * rowH + 6, bh = 20, g = o.t.gap;
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${o.src === 'PM' ? 'Performance (PM)' : o.src}</text>`;
+    svg += `<rect data-i="${i}" x="${Math.min(x(0), x(g))}" y="${y}" width="${Math.max(2, Math.abs(x(g) - x(0)))}" height="${bh}" rx="5" fill="${g > 0 ? '#E4572E' : '#16A34A'}"/>`;
+    svg += `<text x="${Math.max(x(0), x(g)) + 6}" y="${y + bh / 2}" dy=".35em" font-size="11.5" font-weight="700" fill="#1F2A44">${g > 0 ? F.short(g) + ' behind' : F.short(-g) + ' ahead'}</text>`; });
+  svg += `<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}" stroke="#5F6B82" stroke-width="1.5"/>`;
+  el.innerHTML = svg + '</svg><div class="tip"></div>';
+  hoverTips(el, L.map(o => `${o.src}: ${F.inr(o.t.rA)} of ${F.inr(o.t.rT)}`));
+  let h = `<thead><tr><th>Source</th><th>Target</th><th>Achieved</th><th>% of target</th><th class="bl">Gap</th><th>Marketing · DC</th><th>Sales · conversion</th><th>Sales · ticket size ₹</th><th class="bl">Sales total</th></tr></thead><tbody>`;
+  L.forEach(o => h += `<tr><td>${o.src === 'PM' ? 'Performance (PM)' : o.src}</td><td>${F.inr(o.t.rT)}</td><td>${F.inr(o.t.rA)}</td><td>${o.t.rT ? `<span class="chip ${chipCls(o.t.rA, o.t.rT)}">${F.pct(o.t.pct)}</span>` : '<span class="mut">no target</span>'}</td>${gapCell(o.t.gap, 'bl')}${gapCell(o.t.mofu)}${gapCell(o.t.conv)}${gapCell(o.t.ats)}${gapCell(o.t.sales, 'bl')}</tr>`);
+  const s = tot(sel());
+  h += `<tr class="tot"><td>Total</td><td>${F.inr(s.rT)}</td><td>${F.inr(s.rA)}</td><td>${F.pct(s.pct)}</td>${gapCell(s.gap, 'bl')}${gapCell(s.mofu)}${gapCell(s.conv)}${gapCell(s.ats)}${gapCell(s.sales, 'bl')}</tr></tbody>`;
+  document.getElementById('bysrc').innerHTML = h;
+}
+
+function buckets() {
+  const M = MONTH[month()], d = div();
+  document.getElementById('bucketSub').textContent = (M.full ? '' : `Targets pro-rated to day ${M.day} of ${M.days}. `) + 'Conversion = units ÷ DCs. Rolling has no DC target, so its whole gap is Sales.' + (d === 'ALL' ? ' Grouped by division.' : '');
+  const rs = sel().filter(r => r.rT || r.rA || r.dA).sort((a, b) => (a.div > b.div ? 1 : a.div < b.div ? -1 : 0) || SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || BUCKETS.indexOf(a.b) - BUCKETS.indexOf(b.b));
+  const pc = (u, dd) => dd ? u / dd * 100 : null;
+  let h = `<thead><tr><th>Source · lead month</th><th class="bl">DC target</th><th>DCs</th><th class="bl">Unit target</th><th>Units</th><th class="bl">DC2E target</th><th>DC2E</th><th class="bl">ATS target</th><th>ATS</th><th class="bl">Revenue target</th><th>Revenue</th><th class="bl">Marketing</th><th>Sales · conv</th><th>Sales · ticket size ₹</th></tr></thead><tbody>`;
+  let last = '';
+  rs.forEach(r => { const g = (d === 'ALL' ? DIVNAME[r.div] + ' · ' : '') + (r.src === 'PM' ? 'Performance (PM)' : r.src === 'All' ? 'English' : r.src);
+    if (g !== last) { h += `<tr class="gh"><td colspan="14">${g}</td></tr>`; last = g; }
+    h += `<tr><td class="ind">${r.b}</td><td class="bl">${F.num(r.dT)}</td><td>${r.dT ? `<span class="chip ${chipCls(r.dA, r.dT)}">${F.num(r.dA)}</span>` : F.num(r.dA)}</td>
+      <td class="bl">${F.num(r.uT)}</td><td>${r.uT ? `<span class="chip ${chipCls(r.uA, r.uT)}">${F.num(r.uA)}</span>` : F.num(r.uA)}</td>
+      <td class="bl">${F.pct(pc(r.uT, r.dT))}</td><td>${F.pct(r.dT ? pc(r.uA, r.dA) : null)}</td>
+      <td class="bl">${F.inr(r.aT)}</td><td>${F.inr(r.uA ? r.rA / r.uA : null)}</td>
+      <td class="bl">${r.rT ? F.inr(r.rT) : '<span class="mut">no target</span>'}</td><td>${r.rT ? `<span class="chip ${chipCls(r.rA, r.rT)}">${F.inr(r.rA)}</span>` : F.inr(r.rA)}</td>
+      ${gapCell(r.mofu, 'bl')}${gapCell(r.conv)}${gapCell(r.ats)}</tr>`; });
+  const s = tot(sel());
+  h += `<tr class="tot"><td>Total</td><td class="bl">${F.num(s.dT)}</td><td>${F.num(s.dA)}</td><td class="bl">${F.num(s.uT)}</td><td>${F.num(s.uA)}</td><td class="bl">${F.pct(s.cT)}</td><td>${F.pct(s.cA)}</td><td class="bl">${F.inr(s.atsT)}</td><td>${F.inr(s.atsA)}</td><td class="bl">${F.inr(s.rT)}</td><td>${F.inr(s.rA)}</td>${gapCell(s.mofu, 'bl')}${gapCell(s.conv)}${gapCell(s.ats)}</tr></tbody>`;
+  document.getElementById('buckets').innerHTML = h;
+}
+
+/* ── Set targets ── */
+let TM = '';
+const BLBL = {'Same Month':'Same Month · leads created this month', 'Previous Month':'Previous Month · older leads with a demo this month', 'Rolling':'Rolling · older leads, no demo this month (no DC target)'};
+const tv = (k, f) => { const v = (TG[TM][k] || {})[f]; return v == null || v === '' ? '' : v; };
+function tgRender() {
+  if (!TG[TM]) TG[TM] = {};
+  const sum = (b, f) => LINES.reduce((a, [, k]) => a + (+tv(k + '|' + b, f) || 0), 0);
+  const atsTxt = (u, r) => u ? F.inr(r / u) : (r ? '—' : '');
+  let h = `<div class="sec"><div class="tgbar"><select id="tgMonth">${TMONTHS.map(([k, l]) => `<option value="${k}" ${k === TM ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <button class="btn sec2" data-tg="copy">Copy from previous month</button><button class="btn pri" data-tg="save">Save targets</button>
+    <span class="tgnote" id="tgStatus">${SAVED[TM] ? `Saved by ${esc(SAVED[TM].by)} · ${esc(SAVED[TM].at)}` : 'Not saved yet'}</span></div>
+    <p class="sub" style="margin:12px 0 0">Enter units, revenue (₹) and the DC target for each line. <b>ATS is worked out for you</b> (revenue ÷ units). Webinar, Influencer and Referral count as RP. Leave a line blank if it has no target. Overall is added up automatically.</p></div>`;
+  BUCKETS.forEach(b => {
+    h += `<div class="sec tg"><h2>${BLBL[b]}</h2><div class="tw" style="margin-top:10px"><table><thead><tr><th>Line</th><th>Units</th><th>Revenue (₹)</th><th>ATS (auto)</th>${b === 'Rolling' ? '' : '<th>DC target</th>'}</tr></thead><tbody>`;
+    LINES.forEach(([lab, k]) => { const kk = k + '|' + b, u = +tv(kk, 'u') || 0, r = +tv(kk, 'r') || 0;
+      h += `<tr><td>${lab}</td><td><input inputmode="numeric" data-k="${kk}" data-f="u" value="${tv(kk, 'u')}"></td><td><input inputmode="numeric" data-k="${kk}" data-f="r" value="${tv(kk, 'r')}"></td><td class="auto" data-ats="${kk}">${atsTxt(u, r)}</td>${b === 'Rolling' ? '' : `<td><input inputmode="numeric" data-k="${kk}" data-f="d" value="${tv(kk, 'd')}"></td>`}</tr>`; });
+    const U = sum(b, 'u'), Rv = sum(b, 'r');
+    h += `<tr class="tot" data-tot="${b}"><td>Total</td><td>${F.num(U)}</td><td>${F.inr(Rv)}</td><td>${atsTxt(U, Rv)}</td>${b === 'Rolling' ? '' : `<td>${F.num(sum(b, 'd'))}</td>`}</tr></tbody></table></div></div>`; });
+  h += `<div class="sec tg"><h2>Overall · Same Month + Previous Month + Rolling</h2><div class="sub">Added up automatically.</div><div class="tw"><table id="tgOverall"><thead><tr><th>Line</th><th>Units</th><th>Revenue (₹)</th><th>ATS</th><th>DC target</th></tr></thead><tbody>`;
+  let GU = 0, GR = 0, GD = 0;
+  LINES.forEach(([lab, k]) => { let u = 0, r = 0, d = 0; BUCKETS.forEach(b => { u += +tv(k + '|' + b, 'u') || 0; r += +tv(k + '|' + b, 'r') || 0; d += +tv(k + '|' + b, 'd') || 0; }); GU += u; GR += r; GD += d;
+    h += `<tr><td>${lab}</td><td>${F.num(u)}</td><td>${F.inr(r)}</td><td>${atsTxt(u, r)}</td><td>${F.num(d)}</td></tr>`; });
+  h += `<tr class="tot"><td>Total</td><td>${F.num(GU)}</td><td>${F.inr(GR)}</td><td>${atsTxt(GU, GR)}</td><td>${F.num(GD)}</td></tr></tbody></table></div></div>`;
+  return h;
+}
+function tgDraw() { document.getElementById('viewTgt').innerHTML = tgRender(); }
+/* refresh totals and the Overall table in place, so typing never redraws the inputs */
+function tgTotals() {
+  const tmp = document.createElement('div'); tmp.innerHTML = tgRender();
+  document.querySelectorAll('#viewTgt [data-tot]').forEach(r => { const n = tmp.querySelector(`[data-tot="${r.dataset.tot}"]`); if (n) r.innerHTML = n.innerHTML; });
+  document.getElementById('tgOverall').innerHTML = tmp.querySelector('#tgOverall').innerHTML;
+}
+function toast(t) { const e = document.getElementById('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3200); }
+document.getElementById('viewTgt').addEventListener('input', e => { const i = e.target; if (!i.dataset.k) return;
+  const v = i.value.replace(/[^0-9.]/g, ''); if (v !== i.value) i.value = v;
+  (TG[TM][i.dataset.k] = TG[TM][i.dataset.k] || {})[i.dataset.f] = v === '' ? null : +v;
+  const c = TG[TM][i.dataset.k], a = document.querySelector(`[data-ats="${i.dataset.k}"]`); if (a) a.textContent = c.u ? F.inr((+c.r || 0) / c.u) : (c.r ? '—' : '');
+  tgTotals(); document.getElementById('tgStatus').textContent = 'Unsaved changes'; });
+document.getElementById('viewTgt').addEventListener('change', e => { if (e.target.id === 'tgMonth') { TM = e.target.value; tgDraw(); } });
+document.getElementById('viewTgt').addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (!b) return;
+  if (b.dataset.tg === 'copy') { const pm = Object.keys(TG).filter(m => m < TM && Object.keys(TG[m]).length).sort().pop(); if (!pm) return toast('No earlier month to copy from.');
+    TG[TM] = JSON.parse(JSON.stringify(TG[pm])); tgDraw(); document.getElementById('tgStatus').textContent = `Copied from ${mName(pm)}, not saved yet`; return; }
+  /* save: a line with units needs revenue */
+  let bad = 0; document.querySelectorAll('#viewTgt input').forEach(x => x.classList.remove('err'));
+  Object.entries(TG[TM]).forEach(([k, v]) => { if (+v.u > 0 && !(+v.r > 0)) { bad++; const x = document.querySelector(`input[data-k="${k}"][data-f="r"]`); if (x) x.classList.add('err'); } });
+  if (bad) return toast(`${bad} line${bad > 1 ? 's have' : ' has'} units but no revenue. Add the revenue to save.`);
+  saveTargets(b); });
+async function saveTargets(b) {
+  b.disabled = true; b.textContent = 'Saving…';
+  const rows = Object.entries(TG[TM] || {}).map(([k, v]) => ({ k, u: v.u, r: v.r, d: v.d }));
+  const r = await api('deficit.saveTargets', { month: TM, rows });
+  if (!r.ok) { b.disabled = false; b.textContent = 'Save targets'; return toast(r.message || 'Couldn’t save.'); }
+  const keep = TM; start(r); TM = keep; tgDraw();
+  toast(RMONTHS.includes(TM) ? 'Saved. The report now uses these targets.' : `Saved. ${mName(TM)} shows on the report once its first night is complete.`);
+}
+document.getElementById('btnRefresh').addEventListener('click', async e => { const b = e.target; b.disabled = true; b.textContent = 'Refreshing…';
+  const r = await api('deficit.rebuild'); b.disabled = false; b.textContent = 'Refresh now';
+  if (!r.ok) return toast(r.message || 'Couldn’t refresh.');
+  start(r); toast(r.skipped && r.skipped.length ? `Kept the earlier numbers for ${r.skipped.join(', ')}: the Master DB looked incomplete.` : 'Numbers rebuilt from the Master DB.'); });
+document.getElementById('segView').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#segView button').forEach(x => x.classList.toggle('on', x === b));
+  const t = b.dataset.v === 'tgt'; document.getElementById('viewTgt').style.display = t ? '' : 'none'; document.getElementById('viewRep').style.display = t ? 'none' : '';
+  if (t) tgDraw(); else render(); });
+document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; drawTabs(); render(); });
+document.getElementById('segDiv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.div = b.dataset.d; document.querySelectorAll('#segDiv button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+document.getElementById('segEng').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.eng = b.dataset.m; document.querySelectorAll('#segEng button').forEach(x => x.classList.toggle('on', x === b)); render(); });
+document.getElementById('chB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.b;
+  if (v === '*') st.b = new Set(BUCKETS); else if (st.b.size === 3) st.b = new Set([v]); else { st.b.has(v) ? st.b.delete(v) : st.b.add(v); if (!st.b.size) st.b.add(v); } render(); });
+document.getElementById('chS').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled || DIVSRC[div()].length === 1) return; const v = b.dataset.s;
+  if (v === '*') st.s = new Set(SOURCES); else { st.s.has(v) ? st.s.delete(v) : st.s.add(v); if (![...st.s].some(x => DIVSRC[div()].includes(x))) st.s.add(v); } render(); });
+let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+boot();
+</script>
+</body>
+</html>
