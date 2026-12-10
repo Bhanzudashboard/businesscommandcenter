@@ -571,7 +571,10 @@ tr.dim td{color:var(--mute)}
   <a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top" id="tabKRA">Daily KRA</a>
   <a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top" class="on" aria-current="page">Team</a>
   <a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top" id="tabPred" style="display:none">Predictive</a>
+  <a href="https://bhanzudashboard.github.io/businesscommandcenter/pulse.html" target="_top" id="tabPulse" style="display:none">Revenue Pulse</a>
 </nav>
+<script>try { const r = localStorage.getItem('bcc.navRole'), s = (id, on) => { const e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };   // the right tabs straight away, before sign-in finishes
+  if (r) { s('tabPred', r === 'admin' || r === 'mgr'); s('tabPulse', r === 'admin'); if (r === 'ic') { s('tabCC', 0); s('tabKRA', 0); } } } catch (e) { }</script>
 <header>
   <div class="mast">
     <div><div class="kick">Sales, US &amp; Canada</div><h1>Team</h1></div>
@@ -979,6 +982,8 @@ function chrome() {
   $('tabCC').style.display = r === 'ic' ? 'none' : '';
   $('tabKRA').style.display = r === 'ic' ? 'none' : '';
   $('tabPred').style.display = r === 'ic' || r === 'tl' ? 'none' : '';
+  $('tabPulse').style.display = r === 'admin' ? '' : 'none';   // Revenue Pulse: Super admin and admins
+  if (IS_LIVE) try { localStorage.setItem('bcc.navRole', r); } catch (e) { }
   $('simd').textContent = fmtDay(SHIFT); $('simt').textContent = fmtT(now());
   $('phoneBtn').classList.toggle('on', S.phone);
 }

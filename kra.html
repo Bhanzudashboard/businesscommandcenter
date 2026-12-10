@@ -415,8 +415,10 @@ tr.click:hover td{background:var(--paper)}
 <body>
 <nav class="apptabs" aria-label="Command centre sections">
   <a href="https://bhanzudashboard.github.io/businesscommandcenter/" target="_top">Business Command Centre</a>
-  <a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top" class="on" aria-current="page">Daily KRA <span class="pend" id="pendBadge" hidden></span></a><a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top">Team</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top" id="tabPred">Predictive</a>
+  <a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top" class="on" aria-current="page">Daily KRA <span class="pend" id="pendBadge" hidden></span></a><a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top">Team</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top" id="tabPred">Predictive</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/pulse.html" target="_top" id="tabPulse" style="display:none">Revenue Pulse</a>
 </nav>
+<script>try { const r = localStorage.getItem('bcc.navRole'), s = (id, on) => { const e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };   // the right tabs straight away, before sign-in finishes
+  if (r) { s('tabPred', r === 'admin' || r === 'mgr'); s('tabPulse', r === 'admin'); if (r === 'ic') { s('tabCC', 0); s('tabKRA', 0); } } } catch (e) { }</script>
 <header>
   <div class="mast">
     <div>
@@ -1248,6 +1250,7 @@ function applyBoot(b) {
   ADMIN.name = b.me.name; ADMIN.email = b.me.email;
   S.as = b.me.role + ':' + b.me.email;
   { const tp = document.getElementById('tabPred'); if (tp) tp.style.display = b.me.role === 'tl' ? 'none' : ''; }   // the predictive page is for the Super admin and BMs
+  { const pu = document.getElementById('tabPulse'); if (pu) pu.style.display = b.me.role === 'admin' ? '' : 'none'; try { localStorage.setItem('bcc.navRole', b.me.role); } catch (e) { } }   // Revenue Pulse: Super admin and admins
   if (!MGRS[S.mgr]) S.mgr = Object.keys(MGRS)[0];
   if (b.me.role === 'tl') { const d = store.get('kra.draft.' + b.me.email); if (d && d.k === openShift()) DB.drafts[b.me.email] = d; }
 }
