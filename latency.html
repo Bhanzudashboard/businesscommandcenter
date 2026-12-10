@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latency test · Business Command Centre</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#F3F5F9;--panel:#fff;--panel2:#F6F8FB;--line:#E3E8EF;--txt:#1F2A44;--mut:#5F6B82;--acc:#2F5BEA;--ok:#16A34A;--mid:#D59E0B;--bad:#E4572E}
+body{background:var(--bg);color:var(--txt);font:500 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:24px;margin-bottom:4px}.sub{color:var(--mut);margin-bottom:18px}
+.card{background:var(--panel);border-radius:16px;padding:18px 20px;box-shadow:0 10px 24px rgba(31,42,68,.06);margin-bottom:16px}
+button{border:0;border-radius:999px;background:var(--acc);color:#fff;font:600 14px system-ui;padding:10px 20px;cursor:pointer}
+button.sec{background:var(--panel2);color:var(--txt);border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:grid;grid-template-columns:230px 1fr 150px;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--panel2)}
+.row:last-child{border-bottom:0}.row b{display:block}.row small{color:var(--mut)}
+.bar{height:16px;background:var(--panel2);border-radius:8px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.num b{font-size:17px}
+.dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.dots span{font-size:11px;color:var(--mut);background:var(--panel2);border-radius:6px;padding:1px 6px}
+.verdict{font-size:15px;line-height:1.6}.verdict b{color:var(--txt)}
+.note{color:var(--mut);font-size:12.5px;margin-top:8px}
+pre{background:var(--panel2);padding:10px;border-radius:10px;font-size:11.5px;white-space:pre-wrap;display:none;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Latency test</h1>
+  <p class="sub">How long the command centre takes to answer from this computer and this network. Takes about a minute. Nothing is changed.</p>
+  <div class="card"><button id="go">Run the test</button> <button class="sec" id="copy" style="display:none">Copy results</button>
+    <p class="note" id="who"></p></div>
+  <div class="card verdict" id="verdict" style="display:none"></div>
+  <div class="card" id="res" style="display:none"></div>
+  <pre id="raw"></pre>
+</div>
+<script>
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbw3_B9AFM1R2ZZtQ_jrr8Mm6F1age56WGjj6rjhRbOXkMRRxtBYuJIft577D2wn3k9n/exec';
+const SITE = 'https://bhanzudashboard.github.io/businesscommandcenter/';
+const ls = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const SESSION = ls('team.session'), KRA_SESSION = ls('kra.session');
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+const p90 = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * .9))] : null; };
+const conn = navigator.connection || {};
+$('who').textContent = (SESSION ? 'Signed in: the signed-in tests will run too.' : 'Not signed in on this browser: open the Team page and sign in first to include the signed-in tests.') +
+  (conn.effectiveType ? ` Network: ${conn.effectiveType}${conn.rtt ? ', browser estimate ' + conn.rtt + ' ms' : ''}.` : '');
+async function post(action, extra) {
+  const t = performance.now();
+  try { const r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, extra || {})) });
+    const j = await r.json(); return { ms: performance.now() - t, ok: !!j, auth: j && j.auth !== false && j.ok !== false }; }
+  catch (e) { return { ms: performance.now() - t, err: true }; }
+}
+async function page(name) {
+  const t = performance.now();
+  try { await fetch(SITE + name + '?lt=' + Date.now(), { cache: 'no-store', mode: 'no-cors' }); return { ms: performance.now() - t }; } catch (e) { return { ms: performance.now() - t, err: true }; }
+}
+const TESTS = [
+  { id: 'ping', name: 'Web app round trip', what: 'Reach Google’s server and back, almost no work there', n: 10, run: () => post('latency.ping') },
+  { id: 'beat', name: 'Light signed-in call', what: 'The Team page’s “still here” check', n: 10, needs: 1, run: () => post('team.beat', { session: SESSION }) },
+  { id: 'boot', name: 'Open the Team page', what: 'Everything the Team page loads at the start', n: 3, needs: 1, run: () => post('team.boot', { session: SESSION }) },
+  { id: 'kra', name: 'Open the Daily KRA page', what: 'Everything the KRA page loads at the start', n: 3, needs: 2, run: () => post('bootstrap', { session: KRA_SESSION }) },
+  { id: 'pages', name: 'Download the page files', what: 'Command Centre, Daily KRA, Team, Predictive, Revenue Pulse from GitHub', n: 2, run: async () => {
+      const t = performance.now(); for (const p of ['index.html', 'kra.html', 'team.html', 'predict.html', 'pulse.html']) await page(p); return { ms: (performance.now() - t) / 5 }; } }
+];
+const R = {};
+function draw(done) {
+  const max = Math.max(1000, ...Object.values(R).flatMap(r => r.ms));
+  $('res').style.display = '';
+  $('res').innerHTML = TESTS.filter(t => R[t.id]).map(t => { const r = R[t.id], m = med(r.ms), s = p90(r.ms), c = m < 1500 ? 'var(--ok)' : m < 4000 ? 'var(--mid)' : 'var(--bad)';
+    return `<div class="row"><div><b>${t.name}</b><small>${t.what}</small></div>
+      <div><div class="bar"><i style="width:${m / max * 100}%;background:${c}"></i></div><div class="dots">${r.ms.map((x, i) => `<span title="try ${i + 1}">${(x / 1000).toFixed(2)}s</span>`).join('')}${r.skip ? '<span>skipped: sign in first</span>' : ''}${r.err ? `<span style="color:var(--bad)">${r.err} failed</span>` : ''}</div></div>
+      <div class="num"><b>${m == null ? '—' : (m / 1000).toFixed(2) + ' s'}</b><br><small>typical · slowest ${s == null ? '—' : (Math.max(...r.ms) / 1000).toFixed(2) + ' s'}</small></div></div>`; }).join('');
+  if (!done) return;
+  const ping = R.ping && med(R.ping.ms), first = R.ping && R.ping.ms[0];
+  $('verdict').style.display = '';
+  $('verdict').innerHTML = `<b>Every request has about ${(ping / 1000).toFixed(1)} s of travel and start-up time</b> before the server does any work: that part is Google Apps Script plus your network, and it’s the same for every page.` +
+    (first > ping * 1.6 ? ` The first try took ${(first / 1000).toFixed(1)} s: the script was waking up.` : '') +
+    (R.boot && R.boot.ms.length ? ` Opening the Team page takes <b>${(med(R.boot.ms) / 1000).toFixed(1)} s</b> in all, so about ${Math.max(0, (med(R.boot.ms) - ping) / 1000).toFixed(1)} s of it is the server preparing the data.` : '') +
+    (R.pages ? ` Page files download in ${(med(R.pages.ms) / 1000).toFixed(2)} s each, so GitHub isn’t the slow part.` : '');
+  const lines = [`Latency test ${new Date().toLocaleString('en-IN')}`, `network ${conn.effectiveType || '?'} rtt ${conn.rtt || '?'}`].concat(TESTS.filter(t => R[t.id] && R[t.id].ms.length).map(t => `${t.id}: median ${Math.round(med(R[t.id].ms))} ms, p90 ${Math.round(p90(R[t.id].ms))} ms, tries ${R[t.id].ms.map(Math.round).join(' ')}${R[t.id].err ? ', failed ' + R[t.id].err : ''}`));
+  $('raw').textContent = lines.join('\n'); $('copy').style.display = '';
+}
+$('go').onclick = async () => {
+  $('go').disabled = true; $('go').textContent = 'Testing…';
+  for (const t of TESTS) {
+    R[t.id] = { ms: [], err: 0 };
+    if ((t.needs === 1 && !SESSION) || (t.needs === 2 && !KRA_SESSION)) { R[t.id].skip = 1; draw(); continue; }
+    for (let i = 0; i < t.n; i++) { const r = await t.run(); if (r.err) R[t.id].err++; else R[t.id].ms.push(r.ms); draw(); await sleep(250); }
+  }
+  draw(true); $('go').disabled = false; $('go').textContent = 'Run again';
+};
+$('copy').onclick = () => { const t = $('raw').textContent; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { $('copy').textContent = 'Copied'; }, () => { $('raw').style.display = 'block'; }); };
+</script>
+</body>
+</html>
