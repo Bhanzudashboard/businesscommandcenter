@@ -800,12 +800,13 @@ const STEPS = [
         if (+f[p + '_cl'] > +f[p + '_dc']) e.push([p + '_cl', `${l} closures can’t exceed ${l} DC count`]); });
       const cl = (+f.in_cl || 0) + (+f.ni_cl || 0);
       if (short(f) && !f.recovery) e.push(['recovery', 'Add a recovery plan']); return e; } },
-  { t: 'Audits & customer voice', s: 'Demo audits, VOC forms', why: 'Pick how many you did, then fill one card for each. Standard: 2 audits and 2–3 VOC forms a day.',
-    body: () => `${advList()}<div class="blk"><h4>Demo audits <small>Target ${CFG.AUDITS} a day</small></h4><div class="grid">${fStep('audits', 'Audits completed', CFG.AUDITS)}</div>
+  { t: 'Audits & customer voice', s: 'Demo audits, VOC forms', why: 'Pick how many you did, then fill one card for each. At least 1 demo audit is required to submit; the standard is 2 audits and 2–3 VOC forms a day.',
+    body: () => `${advList()}<div class="blk"><h4>Demo audits <small>At least 1 required · target ${CFG.AUDITS} a day</small></h4><div class="grid">${fStep('audits', 'Audits completed', CFG.AUDITS)}</div>
       ${F.audit_list.map((a, i) => { const p = `audit_list.${i}.`; return `<div class="case${nw('a' + i)}"><div class="case-h"><span>Audit ${i + 1}</span>${vchip(a.verdict)}</div><div class="grid">${fText(p + 'lead', 'Lead ID', 'e.g. LD-10234')}${fSel(p + 'stage', 'Stage of lead', STAGES)}${fText(p + 'advisor', 'Advisor', 'Start typing', 0, 'advl')}</div><div style="margin-top:12px">${fVerd(p + 'verdict')}</div><div class="grid w2" style="margin-top:12px">${fText(p + 'note', 'Note (optional)', 'What to fix, or what to replicate')}</div></div>`; }).join('')}</div>
       <div class="blk"><h4>VOC forms <small>Target ${CFG.VOC}–3 a day</small></h4><div class="grid">${fStep('voc', 'VOC forms completed', CFG.VOC)}</div>
       ${F.voc_list.map((c, i) => { const p = `voc_list.${i}.`; return `<div class="case${nw('v' + i)}"><div class="case-h"><span>VOC form ${i + 1}</span></div><div class="grid">${fText(p + 'lead', 'Lead ID', 'e.g. LD-10251')}${fSel(p + 'grade', 'Grade', GRADES)}${fSel(p + 'stage', 'Stage of lead', STAGES)}${fYN(p + 'eth', 'Customer', [['Indian', 'Indian'], ['Non-Indian', 'Non-Indian']])}</div><div class="grid w2" style="margin-top:12px">${fText(p + 'feedback', 'What the customer said', 'e.g. wants a trial first; worried about timing')}</div></div>`; }).join('')}</div>`,
     need: f => { const e = [];
+      if (!(+f.audits > 0)) e.push(['audits', 'Log at least 1 demo audit. The KRA can’t be submitted without one.']);
       f.audit_list.forEach((a, i) => [['lead', 'Lead ID'], ['stage', 'stage'], ['advisor', 'advisor'], ['verdict', 'verdict']].forEach(([x, m]) => { if (!a[x]) e.push([`audit_list.${i}.${x}`, `Audit ${i + 1}: add the ${m}`]); }));
       f.voc_list.forEach((c, i) => [['lead', 'Lead ID'], ['grade', 'grade'], ['stage', 'stage'], ['eth', 'customer type'], ['feedback', 'what the customer said']].forEach(([x, m]) => { if (!c[x]) e.push([`voc_list.${i}.${x}`, `VOC ${i + 1}: add the ${m}`]); }));
       return e; } },
