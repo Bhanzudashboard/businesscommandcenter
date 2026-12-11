@@ -33,6 +33,7 @@ body{background:var(--bg);color:var(--txt);font:600 13px/1.5 'Quicksand',system-
 .btn{border:0;border-radius:999px;font:700 12.5px 'Quicksand',sans-serif;padding:9px 18px;cursor:pointer}
 .btn.pri{background:var(--accent);color:#fff}.btn.sec2{background:var(--panel2);color:var(--txt);border:2px solid var(--line)}
 .tgnote{font-size:12px;color:var(--mut)}
+#viewRep.dim{opacity:.4;pointer-events:none;transition:opacity .2s}
 .gate{max-width:520px;margin:80px auto;text-align:center;background:#fff;border-radius:var(--r);padding:36px 28px;box-shadow:var(--sh)}
 .gate h1{margin-bottom:8px}.gate p{color:var(--mut);margin-bottom:18px}.gate #gbtn{display:flex;justify-content:center}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;display:none;z-index:50}
@@ -205,8 +206,9 @@ details ul{margin:8px 0 0 18px}
     <summary>How this is worked out</summary>
     <ul>
       <li><b>Targets</b> come from the Nov/Dec target file, by division (US OTP, US RP, CA), source and lead month. Webinar, Influencer and Referral are RP sources, so their targets sit under US RP (CA Referral under CA). Referral targets are monthly totals and are shown under Same Month.</li>
-      <li><b>The open month is month to date</b>: sales and demos up to 12 noon after the last complete night (a night closes at 12:30 PM the next day). Targets are pro-rated to that day; the full-month cards use the whole target.</li>
-      <li><b>Actuals</b> are rebuilt from the Master DB (Enrollment -RP, DC-RP, DC - ENG) every day at about 12:45 PM, or with <b>Refresh now</b>. Each month keeps its last numbers after the Master DB moves on.</li>
+      <li><b>Live</b>: every time the page opens (or you press <b>Refresh now</b>) it reads the Master DB (Enrollment -RP, DC-RP, DC - ENG) up to that minute, so the numbers match the Master DB, tonight's sales included.</li>
+      <li><b>Target to date</b> = the completed nights of the month plus the part of tonight already gone. Tonight's part grows with the share of a usual night's sales made by this time (from the last 28 nights), so the gap stays fair at any hour. A night runs from noon to noon. The full-month cards use the whole target.</li>
+      <li>A copy is also saved every day at about 12:45 PM. Past months keep their last numbers after the Master DB moves on, and if a live read looks half loaded the page shows that saved copy instead.</li>
       <li><b>OTP or RP</b> for a sale follows the product sold (RP Sale - Prod). Demos carry no product, so DCs follow the team that took the demo (Team Division). CA combines RP and OTP. Performance demos with no team recorded are left out.</li>
       <li><b>Lead month</b>: Same Month = lead created this month. Previous Month = older lead with a demo this month. Rolling = older lead with no demo this month, so it has no DC target and its whole gap is Sales.</li>
       <li><b>Units</b> use the Repeat column (½ for each half of a bundle). <b>Revenue</b> is the amount received in ₹, so RP counts the first instalment. One DC per student per demo date.</li>
@@ -271,19 +273,37 @@ function load(d) {
   const tm = new Set(Object.keys(TG)); tm.add(WIN.month); tm.add(mAdd(WIN.month, 1));
   TMONTHS = [...tm].sort().map(m => [m, mName(m)]);
 }
+let SAVEDD = null, LIVEAT = '', LIVEERR = '';
+const proText = M => WIN.live ? `Targets pro-rated to day ${F.num(M.day)} of ${M.days} (tonight ${Math.round(WIN.tonight * 100)}% done, by a usual night's sales)` : `Targets pro-rated to day ${M.day} of ${M.days}`;
 function start(d) {
+  if (!d.__live) { SAVEDD = d; LIVEAT = ''; }
   load(d);
   document.getElementById('gate').innerHTML = ''; document.getElementById('app').style.display = '';
   if (!RMONTHS.includes(st.tab) && st.tab !== 'eng') st.tab = RMONTHS[RMONTHS.length - 1] || '';
   if (!RMONTHS.includes(st.eng)) st.eng = RMONTHS[RMONTHS.length - 1] || '';
   if (!TMONTHS.some(x => x[0] === TM)) TM = WIN.month;
   drawTabs(); render();
+  if (!d.__live) goLive();
+}
+let liveRun = 0;
+async function goLive() {   // read the Master DB to this minute and swap the numbers in
+  const n = ++liveRun, rep = document.getElementById('viewRep'), b = document.getElementById('btnRefresh');
+  rep.classList.add('dim'); b.disabled = true; b.textContent = 'Getting live numbers…'; LIVEERR = ''; drawTabs();
+  const r = await api('deficit.live');
+  if (n !== liveRun) return;
+  rep.classList.remove('dim'); b.disabled = false; b.textContent = 'Refresh now';
+  if (!r.ok) { LIVEERR = r.message || 'The live read failed.'; drawTabs(); return toast('Couldn’t read the Master DB just now. Showing the saved copy; press Refresh now to try again.'); }
+  const A = Object.assign({}, SAVEDD.actuals || {}, r.actuals || {});
+  LIVEAT = r.at || ''; const keep = st.tab; start(Object.assign({}, SAVEDD, { actuals: A, window: r.window, __live: true }));
+  if (RMONTHS.includes(keep) || keep === 'eng') { st.tab = keep; drawTabs(); render(); }
+  if (r.kept && r.kept.length) toast(`The Master DB looked half loaded for ${r.kept.join(', ')}, so those months show the saved copy.`);
 }
 function drawTabs() {
   document.getElementById('tabs').innerHTML = RMONTHS.map(m => `<button data-t="${m}" class="${st.tab === m ? 'on' : ''}">${mName(m)}${MONTH[m].full ? '' : ' · MTD'}</button>`).join('') + `<button data-t="eng" class="${st.tab === 'eng' ? 'on' : ''}">English</button>`;
   document.getElementById('segEng').innerHTML = RMONTHS.map(m => `<button data-m="${m}" class="${st.eng === m ? 'on' : ''}">${MONTH[m].label}</button>`).join('');
-  document.getElementById('asOf').textContent = `Numbers to the night of ${fmtNight(WIN.night)}${BUILT ? ' · rebuilt ' + BUILT : ''}`;
-  document.getElementById('foot').textContent = `Actuals: US Master DB, rebuilt daily at about 12:45 PM (last: ${BUILT || '—'}). November 2026 actuals come from the November Master DB file. Targets: entered on Set targets.`;
+  document.getElementById('asOf').textContent = WIN.live ? `Live · Master DB read at ${LIVEAT.slice(11, 16) || LIVEAT}` :
+    LIVEERR ? `Saved copy to the night of ${fmtNight(WIN.night)} (live read failed)` : `Saved copy to the night of ${fmtNight(WIN.night)} · getting live numbers…`;
+  document.getElementById('foot').textContent = `Actuals: US Master DB, ${WIN.live ? 'read live at ' + LIVEAT : 'saved copy from ' + (BUILT || '—')}. November 2026 actuals come from the November Master DB file. Targets: entered on Set targets.`;
 }
 const BUCKETS = ['Same Month','Previous Month','Rolling'];
 const SOURCES = ['PM','Webinar','Influencer','Referral'];
@@ -358,7 +378,7 @@ function render() {
     salesAhead ? head + `The <b>${F.inr(s.gap)}</b> gap comes from fewer DCs: Marketing is short by <b>${F.inr(s.mofu)}</b>. Sales won back <b>${F.inr(-s.sales)}</b> of it by converting better than target${s.ats > 0 ? `, though a lower ATS cost ${F.inr(s.ats)}` : ''}.` :
     head + `Of the <b>${F.inr(s.gap)}</b> gap, Sales owns <b>${F.inr(s.sales)}</b> (${F.pct(s.sales / s.gap * 100)}), mostly ${big}, and Marketing owns <b>${F.inr(s.mofu)}</b> (${F.pct(s.mofu / s.gap * 100)}).`;
   document.getElementById('hHead').textContent = `${DIVNAME[d]} · ${M.label}`;
-  document.getElementById('cardsSub').textContent = (M.full ? 'Full-month targets' : `Targets pro-rated to day ${M.day} of ${M.days}`) + ' · ' + selText() + '.';
+  document.getElementById('cardsSub').textContent = (M.full ? 'Full-month targets' : proText(M)) + ' · ' + selText() + '.';
   let h = '';
   h += card(M.full ? 'Target' : 'Target to date', F.inr(s.rT), `${F.num(s.uT)} units · ${s.dT ? F.num(s.dT) + ' DCs' : 'no DC target'}`);
   h += card('Achieved', F.inr(s.rA), `${F.pct(s.pct)} of target · ${F.num(s.uA)} units · ${F.num(s.dA)} DCs`, '', s.pct >= 100 ? 'ok' : '');
@@ -368,7 +388,7 @@ function render() {
   h += card('Marketing gap', mofuAhead ? F.inr(-s.mofu) + ' ahead' : F.inr(s.mofu), mofuAhead ? 'More DCs than target' : 'Fewer DCs, at target conversion and ATS', '', mofuAhead ? 'ok' : s.mofu > 0 ? 'bad' : '');
   if (!M.full) { const ft = fullTarget(), left = ft - s.rA, dl = M.days - M.day;
     h += card('Full-month target', F.inr(ft), `${F.pct(s.rA / ft * 100)} achieved · ${F.inr(left)} still to go`);
-    h += card('Needed per day', F.inr(left / dl), `Over the ${dl} days left in ${M.name} · so far ${F.inr(s.rA / M.day)}/day`); }
+    h += card('Needed per day', F.inr(left / dl), `Over the ${F.num(dl)} days left in ${M.name} · so far ${F.inr(s.rA / M.day)}/day`); }
   document.getElementById('cards').innerHTML = h;
   const untarg = sel().filter(r => !r.rT && r.rA);
   document.getElementById('note').innerHTML = untarg.length ? `No target, counted as achieved: ${untarg.map(r => `${r.src} ${r.b} ${F.inr(r.rA)}`).join(' · ')}.` : '';
@@ -536,7 +556,7 @@ function bySrc() {
 
 function buckets() {
   const M = MONTH[month()], d = div();
-  document.getElementById('bucketSub').textContent = (M.full ? '' : `Targets pro-rated to day ${M.day} of ${M.days}. `) + 'Conversion = units ÷ DCs. Rolling has no DC target, so its whole gap is Sales.' + (d === 'ALL' ? ' Grouped by division.' : '');
+  document.getElementById('bucketSub').textContent = (M.full ? '' : proText(M) + '. ') + 'Conversion = units ÷ DCs. Rolling has no DC target, so its whole gap is Sales.' + (d === 'ALL' ? ' Grouped by division.' : '');
   const rs = sel().filter(r => r.rT || r.rA || r.dA).sort((a, b) => (a.div > b.div ? 1 : a.div < b.div ? -1 : 0) || SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || BUCKETS.indexOf(a.b) - BUCKETS.indexOf(b.b));
   const pc = (u, dd) => dd ? u / dd * 100 : null;
   let h = `<thead><tr><th>Source · lead month</th><th class="bl">DC target</th><th>DCs</th><th class="bl">Unit target</th><th>Units</th><th class="bl">DC2E target</th><th>DC2E</th><th class="bl">ATS target</th><th>ATS</th><th class="bl">Revenue target</th><th>Revenue</th><th class="bl">Marketing</th><th>Sales · conv</th><th>Sales · ticket size ₹</th></tr></thead><tbody>`;
@@ -610,9 +630,7 @@ async function saveTargets(b) {
   toast(RMONTHS.includes(TM) ? 'Saved. The report now uses these targets.' : `Saved. ${mName(TM)} shows on the report once its first night is complete.`);
 }
 document.getElementById('btnRefresh').addEventListener('click', async e => { const b = e.target; b.disabled = true; b.textContent = 'Refreshing…';
-  const r = await api('deficit.rebuild'); b.disabled = false; b.textContent = 'Refresh now';
-  if (!r.ok) return toast(r.message || 'Couldn’t refresh.');
-  start(r); toast(r.skipped && r.skipped.length ? `Kept the earlier numbers for ${r.skipped.join(', ')}: the Master DB looked incomplete.` : 'Numbers rebuilt from the Master DB.'); });
+  goLive(); });
 document.getElementById('segView').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#segView button').forEach(x => x.classList.toggle('on', x === b));
   const t = b.dataset.v === 'tgt'; document.getElementById('viewTgt').style.display = t ? '' : 'none'; document.getElementById('viewRep').style.display = t ? 'none' : '';
