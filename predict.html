@@ -246,6 +246,8 @@ function mktTitle() {
   return lo.c < 0 ? `${lo.r.c} ${lo.r.e} is heading ${Math.abs(Math.round(lo.c * 100))}% below last month on RP; ${hi.r.c} ${hi.r.e} ${hi.c >= 0 ? 'is up ' + Math.round(hi.c * 100) + '%' : 'holds best'}`
     : `Every market is level with or ahead of last month; ${hi.r.c} ${hi.r.e} leads at +${Math.round(hi.c * 100)}%`;
 }
+/* a DC2E over 100% means sales without a matching demo record (for example no ethnicity on the sale): not a real rate */
+const dcPct = v => v == null || v > 100 ? '—' : v + '%';
 function drawMkts() {
   const m = S.mk, R = mkts(), box = $('mkts'); if (!R.length) { box.innerHTML = '<div class="empty">No market data in this view.</div>'; return; }
   const card = c => { const rows = R.filter(r => r.c === c); if (!rows.length) return ''; const all = rows.find(r => r.e === 'All'), parts = rows.filter(r => r.e !== 'All');
@@ -253,10 +255,10 @@ function drawMkts() {
     const line = (r, top) => `<tr${top ? ' style="font-weight:600"' : ''}><td>${top ? (c === 'US' ? 'United States' : c === 'CA' ? 'Canada' : 'Other') : esc(r.e)}</td>
       <td class="n">${fmt(m, r[m].fc)}<div class="note">${fmt(m, r[m].lo)}–${fmt(m, r[m].hi)}</div></td>
       <td style="min-width:110px"><div class="bar" title="Forecast ${fmt(m, r[m].fc)}, last month ${fmt(m, r[m].last)}"><div class="f" style="width:${r[m].fc / max * 100}%;background:${top ? 'var(--accent)' : 'var(--fc)'}"></div>${r[m].last ? `<div class="t" style="left:${r[m].last / max * 100}%"></div>` : ''}</div></td>
-      <td class="n">${chgTxt(r[m].fc, r[m].last)}</td><td class="n">${u0(r.dem.fc)}</td><td class="n">${r.dc2e != null ? r.dc2e + '%' : '—'}<div class="note">${r.dc2eLast != null ? 'last ' + r.dc2eLast + '%' : ''}</div></td>
+      <td class="n">${chgTxt(r[m].fc, r[m].last)}</td><td class="n" title="Forecast for the whole month; the small number is demos done so far">${u0(r.dem.fc)}<div class="note">${u0(r.dem.mtd)} so far</div></td><td class="n"${dcPct(r.dc2e) === '—' && r.dc2e != null ? ' title="More sales than demos in this group: sales without a matching demo record, so DC2E can’t be worked out"' : ''}>${dcPct(r.dc2e)}<div class="note">${r.dc2eLast != null ? 'last ' + dcPct(r.dc2eLast) : ''}</div></td>
       <td class="n">${r.pipe.hot}<div class="note">${m === 'otp' ? K(r.pipe.otp) : r.pipe.rp + ' RP'}</div></td></tr>`;
     return `<div><h3>${c === 'US' ? 'United States' : c === 'CA' ? 'Canada' : 'Other countries'}</h3><p class="note">Booked so far ${fmt(m, all[m].mtd)}${unit(m)}; same point last month ${fmt(m, all[m].lastSame)} (${chgTxt(all[m].mtd, all[m].lastSame)}).</p>
-      <div class="tw"><table class="tbl mk" style="margin-top:6px"><tr><th></th><th class="n">Forecast</th><th>vs last month</th><th class="n">Change</th><th class="n">Demos</th><th class="n">DC2E</th><th class="n">Hot leads</th></tr>${line(all, true)}${parts.map(r => line(r)).join('')}</table></div></div>`; };
+      <div class="tw"><table class="tbl mk" style="margin-top:6px"><tr><th></th><th class="n">Forecast</th><th>vs last month</th><th class="n">Change</th><th class="n">Demos (forecast)</th><th class="n">DC2E so far</th><th class="n">Hot leads</th></tr>${line(all, true)}${parts.map(r => line(r)).join('')}</table></div></div>`; };
   box.innerHTML = card('US') + card('CA') + (R.some(r => r.c === 'Other' && (r.rp.fc + r.otp.fc) > 0) ? card('Other') : '');
 }
 function spark(a, dir) { const W = 120, H = 28, mx = Math.max(...a, 1), x = i => i / (a.length - 1) * W, y = v => H - 2 - v / mx * (H - 4);
