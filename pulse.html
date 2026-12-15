@@ -58,6 +58,12 @@ h1 em{font-style:normal;color:var(--mut);font-weight:600}
 .chips button:disabled{opacity:.4;cursor:not-allowed}
 .chips .all{border-style:dashed}
 .chips .all.on{border-style:solid;background:var(--accent);border-color:var(--accent);color:#fff}
+.dt{font:700 12px 'Quicksand',sans-serif;color:var(--txt);border:2px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+.dt:focus{outline:none;border-color:var(--accent)}.dt.on{border-color:var(--accent);background:var(--accent-s)}
+.lnkb{border:0;background:none;font:700 12px 'Quicksand',sans-serif;color:var(--accent);cursor:pointer;padding:4px 6px}
+.grp .hint{font-size:11.5px;color:var(--mut)}
+tr.me td{background:var(--accent-s)}
+.ebar{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px}.ebar .t{height:12px;border-radius:12px;background:var(--panel2);position:relative}.ebar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:12px}.ebar .t s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--txt)}
 .chips .hint{font-size:11.5px;color:var(--mut);align-self:center;margin-left:4px}
 .sec{background:var(--panel);border-radius:var(--r);padding:18px 20px 20px;box-shadow:var(--sh);margin-bottom:20px}
 .sec h2{font-size:16px;font-weight:700}
@@ -133,6 +139,8 @@ details ul{margin:8px 0 0 18px}
     <div class="grp" id="gEng" style="display:none"><span>Month</span><div class="seg" id="segEng"></div></div>
     <div class="grp"><span>Lead month</span><div class="chips" id="chB"></div></div>
     <div class="grp" id="gSrc"><span>Source</span><div class="chips" id="chS"></div></div>
+    <div class="grp" id="gDate"><span>Dates</span><input type="date" class="dt" id="dFrom" aria-label="From date"><span class="hint">to</span><input type="date" class="dt" id="dTo" aria-label="To date"><button class="lnkb" id="dClear" style="display:none">Clear dates</button><span class="hint" id="dHint"></span></div>
+    <div class="grp" id="gEth"><span>Family</span><div class="chips" id="chE"></div></div>
   </div>
 
   <div class="sec">
@@ -142,6 +150,8 @@ details ul{margin:8px 0 0 18px}
     <div class="note" id="note"></div>
   </div>
 
+  <div class="sec" id="ethSec" style="display:none"></div>
+  <div id="tgtSecs">
   <div class="sec">
     <h2>From target to achieved, step by step</h2>
     <div class="sub">Start at the target, take off what was lost, add what was gained, and you land on what was achieved. Red = behind target (revenue lost), green = ahead (revenue gained).</div>
@@ -200,6 +210,7 @@ details ul{margin:8px 0 0 18px}
     <div class="sub" id="bucketSub"></div>
     <div class="tw"><table id="buckets"></table></div>
   </div>
+  </div>
 
   </div>
   <details>
@@ -214,6 +225,8 @@ details ul{margin:8px 0 0 18px}
       <li><b>Units</b> use the Repeat column (½ for each half of a bundle). <b>Revenue</b> is the amount received in ₹, so RP counts the first instalment. One DC per student per demo date.</li>
       <li>The gap split follows the Director View: Marketing = (DC target − DCs) × target conversion × target ATS; Sales · conversion = (DCs × target conversion − enrolments) × target ATS; Sales · ATS = the rest. <b>Marketing + Sales = total gap.</b> Revenue from a source with no target (for example Webinar in CA) is counted as achieved and reduces the Sales gap.</li>
       <li>English sales and English demos (DC - ENG) are only on the English tab.</li>
+      <li><b>Dates (From–To)</b> use the calendar date of each sale and demo (IST), from the day-by-day copy saved since this was added. The target for the range is each month's target × its days in the range ÷ its days in that month, counted up to the latest day with numbers; the month's full target is shown beside it.</li>
+      <li><b>Family (Indian / Non-Indian)</b> uses the Master DB's own grouping (Ethnicity 1 on DC-RP, the second Ethnicity column on Enrollment -RP). English demos take the family of the same lead. No targets are set by family, so this view shows actuals only; rows with no family recorded show as Not recorded.</li>
     </ul>
   </details>
   <div class="toast" id="toast"></div>
@@ -255,7 +268,7 @@ async function boot() {
   if (!r.ok) return gate(r.message);
   start(r);
 }
-const DATA = { T: {}, A: {} };
+const DATA = { T: {}, A: {}, D: {} };
 let LINES = [], TG = {}, SAVED = {}, WIN = null, BUILT = '', MONTH = {}, RMONTHS = [], TMONTHS = [], ROWS = {};
 const mName = m => ['January','February','March','April','May','June','July','August','September','October','November','December'][+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
 const mShort = m => mName(m).slice(0, 3) + ' ' + m.slice(0, 4);
@@ -264,7 +277,7 @@ const fmtNight = k => { const d = new Date(k + 'T12:00:00Z'); return d.getUTCDat
 function deriveT(m) { const o = {}; Object.entries(TG[m] || {}).forEach(([k, v]) => { const u = +v.u || 0, r = +v.r || 0, d = +v.d || 0;
   if (!u && !r) return; o[k] = [u || null, r, u ? r / u : null, d || null]; }); return o; }
 function load(d) {
-  LINES = d.lines; TG = JSON.parse(JSON.stringify(d.targets || {})); SAVED = d.saved || {}; DATA.A = d.actuals || {}; WIN = d.window; BUILT = d.built || '';
+  LINES = d.lines; TG = JSON.parse(JSON.stringify(d.targets || {})); SAVED = d.saved || {}; DATA.A = d.actuals || {}; DATA.D = d.daily || {}; WIN = d.window; BUILT = d.built || '';
   RMONTHS = Object.keys(TG).filter(m => m < WIN.month || (m === WIN.month && WIN.day > 0)).sort();
   MONTH = {}; DATA.T = {}; ROWS = {};
   RMONTHS.forEach(m => { const full = m < WIN.month || WIN.day >= WIN.days;
@@ -293,13 +306,13 @@ async function goLive() {   // read the Master DB to this minute and swap the nu
   if (n !== liveRun) return;
   rep.classList.remove('dim'); b.disabled = false; b.textContent = 'Refresh now';
   if (!r.ok) { LIVEERR = r.message || 'The live read failed.'; drawTabs(); return toast('Couldn’t read the Master DB just now. Showing the saved copy; press Refresh now to try again.'); }
-  const A = Object.assign({}, SAVEDD.actuals || {}, r.actuals || {});
-  LIVEAT = r.at || ''; const keep = st.tab; start(Object.assign({}, SAVEDD, { actuals: A, window: r.window, __live: true }));
+  const A = Object.assign({}, SAVEDD.actuals || {}, r.actuals || {}), Dd = Object.assign({}, SAVEDD.daily || {}, r.daily || {});
+  LIVEAT = r.at || ''; const keep = st.tab; start(Object.assign({}, SAVEDD, { actuals: A, daily: Dd, window: r.window, __live: true }));
   if (RMONTHS.includes(keep) || keep === 'eng') { st.tab = keep; drawTabs(); render(); }
   if (r.kept && r.kept.length) toast(`The Master DB looked half loaded for ${r.kept.join(', ')}, so those months show the saved copy.`);
 }
 function drawTabs() {
-  document.getElementById('tabs').innerHTML = RMONTHS.map(m => `<button data-t="${m}" class="${st.tab === m ? 'on' : ''}">${mName(m)}${MONTH[m].full ? '' : ' · MTD'}</button>`).join('') + `<button data-t="eng" class="${st.tab === 'eng' ? 'on' : ''}">English</button>`;
+  document.getElementById('tabs').innerHTML = RMONTHS.map(m => `<button data-t="${m}" class="${st.tab === m && !ranged() ? 'on' : ''}">${mName(m)}${MONTH[m].full ? '' : ' · MTD'}</button>`).join('') + (ranged() ? `<button data-t="R" class="${st.tab !== 'eng' ? 'on' : ''}">${fmtNight(st.from)} – ${fmtNight(st.to)}</button>` : '') + `<button data-t="eng" class="${st.tab === 'eng' ? 'on' : ''}">English</button>`;
   document.getElementById('segEng').innerHTML = RMONTHS.map(m => `<button data-m="${m}" class="${st.eng === m ? 'on' : ''}">${MONTH[m].label}</button>`).join('');
   document.getElementById('asOf').textContent = WIN.live ? `Live · Master DB read at ${LIVEAT.slice(11, 16) || LIVEAT}` :
     LIVEERR ? `Saved copy to the night of ${fmtNight(WIN.night)} (live read failed)` : `Saved copy to the night of ${fmtNight(WIN.night)} · getting live numbers…`;
@@ -315,7 +328,8 @@ const F = {
   pct: v => v == null || !isFinite(v) ? '—' : v.toFixed(1) + '%',
   short: v => { if (!isFinite(v)) return '—'; const a = Math.abs(v), s = v < -0.5 ? '−' : ''; return s + '₹' + (a >= 1e7 ? (a/1e7).toFixed(2) + ' Cr' : a >= 1e5 ? (a/1e5).toFixed(1) + 'L' : Math.round(a/1e3) + 'K'); }
 };
-const st = {tab:'', div:'US OTP', eng:'', b:new Set(BUCKETS), s:new Set(SOURCES)};
+const st = {tab:'', div:'US OTP', eng:'', b:new Set(BUCKETS), s:new Set(SOURCES), from:'', to:'', eth:'all'};
+const ranged = () => !!(st.from && st.to && st.from <= st.to);
 
 /* one row per division | source | lead month, with the gap split */
 function rowsFor(m) {
@@ -331,7 +345,7 @@ function rowsFor(m) {
     r.gap = gap; return r;
   });
 }
-const month = () => st.tab === 'eng' ? st.eng : st.tab;
+const month = () => ranged() ? 'R' : st.tab === 'eng' ? st.eng : st.tab;
 const div = () => st.tab === 'eng' ? 'English' : st.div;
 function sel() {
   const d = div(), srcs = DIVSRC[d];
@@ -346,8 +360,68 @@ function tot(rs) {
   s.cT = s.dT ? s.uTd / s.dT * 100 : null; s.cA = s.dAd ? s.uAd / s.dAd * 100 : null;
   return s;
 }
-const fullTarget = () => { const d = div(), T = DATA.T[month()] || {}, srcs = DIVSRC[d];
+const fullTarget = (mm) => { const d = div(), T = DATA.T[mm || month()] || {}, srcs = DIVSRC[d];
   return Object.entries(T).filter(([k]) => { const [dv, sr, b] = k.split('|'); return (d === 'ALL' ? dv !== 'English' : dv === d) && st.b.has(b) && (d === 'English' || (srcs.includes(sr) && st.s.has(sr))); }).reduce((a, [, v]) => a + v[1], 0); };
+
+
+/* ── From–To dates and Indian / Non-Indian: built from the day-by-day actuals (Pulse Daily) ── */
+const ETHN = {'Indian':'Indian', 'Non-Indian':'Non-Indian', 'Unknown':'Not recorded'};
+const dim = m => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).getUTCDate();
+const dayList = (a, b) => { const o = []; let t = Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10)); const e = Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)); while (t <= e && o.length < 400) { o.push(new Date(t).toISOString().slice(0, 10)); t += 864e5; } return o; };
+const dKeys = () => Object.keys(DATA.D).sort(), firstDay = () => dKeys()[0] || '', lastDay = () => dKeys().pop() || '';
+const sumDays = (days, eth) => { const o = {}; days.forEach(d => Object.entries(DATA.D[d] || {}).forEach(([k, v]) => { const p = k.split('|'); if (eth !== 'all' && p[3] !== eth) return;
+  const a = o[p.slice(0, 3).join('|')] = o[p.slice(0, 3).join('|')] || [0, 0, 0]; a[0] += v[0]; a[1] += v[1]; a[2] += v[2]; })); return o; };
+/* the target for a date range = each month's target × its days in the range ÷ its days, counted to the latest day with numbers */
+function buildRange() {
+  const cut = lastDay(), to = st.to < cut ? st.to : cut, days = st.from <= to ? dayList(st.from, to) : [], per = {};
+  days.forEach(d => per[d.slice(0, 7)] = (per[d.slice(0, 7)] || 0) + 1);
+  const T = {}, months = Object.keys(per).sort();
+  months.forEach(m => { const k0 = per[m] / dim(m); Object.entries(deriveT(m)).forEach(([k, v]) => { const o = T[k] = T[k] || [0, 0, null, 0]; o[0] += (v[0] || 0) * k0; o[1] += v[1] * k0; o[3] += (v[3] || 0) * k0; }); });
+  Object.values(T).forEach(o => { o[2] = o[0] ? o[1] / o[0] : null; if (!o[0]) o[0] = null; if (!o[3]) o[3] = null; });
+  DATA.T.R = T; DATA.A.R = sumDays(dayList(st.from, st.to), 'all');
+  MONTH.R = { label: fmtNight(st.from) + (st.from === st.to ? '' : ' – ' + fmtNight(st.to)) + (st.from.slice(0, 4) !== st.to.slice(0, 4) ? ' ' + st.to.slice(0, 4) : ''), f: 1, full: true, range: true, months, per, cut: st.to > cut ? cut : '' };
+  ROWS.R = rowsFor('R');
+}
+const rangeText = M => (M.months.length ? 'Targets pro-rated: ' + M.months.map(m => `${M.per[m]} of ${dim(m)} days of ${mName(m)}${TG[m] && Object.keys(TG[m]).length ? '' : ' (no target set)'}`).join(' + ') : 'No days with numbers in these dates yet')
+  + (M.cut ? ` · counted to ${fmtNight(M.cut)}, the latest day so far` : '');
+const monthTarget = M => M.months.reduce((a, m) => a + fullTarget(m), 0);
+function ethTot(days, eth) {
+  const A = sumDays(days, eth), d = div(), srcs = DIVSRC[d], t = { dc: 0, u: 0, r: 0, uD: 0, b: {} };
+  Object.entries(A).forEach(([k, v]) => { const [dv, sr, b] = k.split('|');
+    if (!((d === 'ALL' ? dv !== 'English' : dv === d) && st.b.has(b) && (d === 'English' || (srcs.includes(sr) && st.s.has(sr))))) return;
+    t.dc += v[0]; t.u += v[1]; t.r += v[2]; if (b !== 'Rolling') t.uD += v[1];
+    const x = t.b[b] = t.b[b] || { dc: 0, u: 0, r: 0 }; x.dc += v[0]; x.u += v[1]; x.r += v[2]; });
+  t.c = t.dc ? t.uD / t.dc * 100 : null; t.ats = t.u ? t.r / t.u : null; return t;
+}
+/* Indian / Non-Indian: no targets are set by family, so actuals only */
+function renderEth(M, d) {
+  const m = month(), days = ranged() ? dayList(st.from, st.to) : dKeys().filter(x => x.slice(0, 7) === m), E = st.eth;
+  const fams = ['Indian', 'Non-Indian', 'Unknown'], T = {}; fams.forEach(f => T[f] = ethTot(days, f)); const all = ethTot(days, 'all'), me = T[E], oth = T[E === 'Indian' ? 'Non-Indian' : 'Indian'];
+  const sec = document.getElementById('ethSec');
+  if (!days.some(x => DATA.D[x])) {
+    document.getElementById('lede').innerHTML = `Indian / Non-Indian numbers are kept day by day from <b>${firstDay() ? fmtNight(firstDay()) + ' ' + firstDay().slice(0, 4) : 'the next daily save'}</b>, so ${esc(M.label)} isn't available. Pick dates from then on, or the current month.`;
+    document.getElementById('cards').innerHTML = ''; document.getElementById('note').innerHTML = ''; sec.innerHTML = ''; return; }
+  const part = !ranged() && !MONTH[m].full ? ' to date' : '', partial = ranged() && st.from < firstDay() ? ` Day-by-day numbers start on ${fmtNight(firstDay())}, so earlier days aren't counted.` : '';
+  document.getElementById('lede').innerHTML = `${esc(M.label)} · ${DIVNAME[d]} · <b>${ETHN[E]} families</b>: <b>${F.inr(me.r)}</b> from <b>${F.num(me.u)} unit${me.u === 1 ? '' : 's'}</b> and <b>${F.num(me.dc)} DC${me.dc === 1 ? '' : 's'}</b>${part}. No targets are set by family, so this view shows actuals only.${partial}`;
+  document.getElementById('hHead').textContent = `${ETHN[E]} families · ${DIVNAME[d]} · ${M.label}`;
+  document.getElementById('cardsSub').textContent = 'Actuals only · ' + selText() + '.';
+  const vs = (a, b, f) => b == null ? '' : `${ETHN[E === 'Indian' ? 'Non-Indian' : 'Indian']}: ${f(b)}`;
+  let h = card('Revenue', F.inr(me.r), `${F.pct(all.r ? me.r / all.r * 100 : null)} of all revenue in the selection`);
+  h += card('Units', F.num(me.u), `${F.pct(all.u ? me.u / all.u * 100 : null)} of all units`);
+  h += card('DCs', F.num(me.dc), `${F.pct(all.dc ? me.dc / all.dc * 100 : null)} of all DCs`);
+  h += card('DC2E', F.pct(me.c), vs(me.c, oth.c, F.pct) + ' · units with a demo this month ÷ DCs', '', me.c != null && oth.c != null ? (me.c >= oth.c ? 'ok' : 'bad') : '');
+  h += card('ATS', F.inr(me.ats), vs(me.ats, oth.ats, F.inr) + ' · revenue ÷ units', '', me.ats != null && oth.ats != null ? (me.ats >= oth.ats ? 'ok' : 'bad') : '');
+  document.getElementById('cards').innerHTML = h;
+  document.getElementById('note').innerHTML = T.Unknown.u || T.Unknown.dc ? `${F.num(T.Unknown.dc)} DCs and ${F.num(T.Unknown.u)} units have no family recorded in the Master DB; they're in "Not recorded" below.` : '';
+  const mx = Math.max(...fams.map(f => T[f].c || 0), all.c || 0, 1) * 1.15;
+  const bar = f => `<div class="ebar"><span${f === E ? ' style="font-weight:700"' : ''}>${ETHN[f]}</span><span class="t"><i style="width:${(T[f].c || 0) / mx * 100}%;background:${f === E ? 'var(--accent)' : '#C7CDD8'}"></i>${all.c ? `<s style="left:${all.c / mx * 100}%"></s>` : ''}</span><b style="text-align:right">${F.pct(T[f].c)}</b></div>`;
+  const row = (f, t, cls) => `<tr class="${cls || ''}"><td style="text-align:left">${f}</td><td>${F.num(t.dc)}</td><td>${F.num(t.u)}</td><td>${F.inr(t.r)}</td><td>${F.pct(all.r ? t.r / all.r * 100 : null)}</td><td class="bl">${F.pct(t.c)}</td><td>${F.inr(t.ats)}</td></tr>`;
+  const head = `<thead><tr><th style="text-align:left">%</th><th>DCs</th><th>Units</th><th>Revenue</th><th>Share of revenue</th><th class="bl">DC2E</th><th>ATS</th></tr></thead>`;
+  sec.innerHTML = `<h2>Indian vs Non-Indian</h2><div class="sub">DC2E by family. The dark line is everyone together (${F.pct(all.c)}).</div>${fams.filter(f => f !== 'Unknown' || T.Unknown.dc).map(bar).join('')}
+    <div class="tw" style="margin-top:14px"><table>${head.replace('%', 'Family')}<tbody>${fams.map(f => row(ETHN[f], T[f], f === E ? 'me' : '')).join('')}${row('All families', all, 'tot')}</tbody></table></div>
+    <h2 style="margin-top:22px">${ETHN[E]} families by lead month</h2><div class="sub">Rolling sales have no demo this month, so they have no DCs and stay out of DC2E.</div>
+    <div class="tw"><table>${head.replace('%', 'Lead month').replace('<th>Share of revenue</th>', '<th>Share of revenue</th>')}<tbody>${BUCKETS.filter(b => st.b.has(b)).map(b => { const x = me.b[b] || { dc: 0, u: 0, r: 0 }; return row(b, { dc: x.dc, u: x.u, r: x.r, c: b === 'Rolling' || !x.dc ? null : x.u / x.dc * 100, ats: x.u ? x.r / x.u : null }); }).join('')}${row('Total', me, 'tot').replace(F.pct(all.r ? me.r / all.r * 100 : null), F.pct(all.r ? me.r / all.r * 100 : null))}</tbody></table></div>`;
+}
 
 function card(l, v, sub, cls = '', vcls = '') { return `<div class="card ${cls}"><div class="l">${l}</div><div class="v ${vcls}">${v}</div><div class="s">${sub}</div></div>`; }
 function gapCell(v, extra = '') { if (v == null || !isFinite(v)) return `<td class="mut ${extra}">—</td>`; const c = v > 0.5 ? 'bad' : v < -0.5 ? 'ok' : 'mut'; return `<td class="${c} ${extra}">${F.inr(v)}</td>`; }
@@ -357,10 +431,11 @@ const selText = () => { const b = [...st.b], s = [...st.s].filter(x => DIVSRC[di
 
 function render() {
   if (!RMONTHS.length) { document.getElementById('lede').textContent = 'No targets yet. Open Set targets to add this month’s.'; return; }
+  if (ranged()) buildRange();
   const m = month(), M = MONTH[m], d = div(), s = tot(sel());
   // controls
   document.getElementById('gDiv').style.display = st.tab === 'eng' ? 'none' : '';
-  document.getElementById('gEng').style.display = st.tab === 'eng' ? '' : 'none';
+  document.getElementById('gEng').style.display = st.tab === 'eng' && !ranged() ? '' : 'none';
   document.getElementById('gSrc').style.display = st.tab === 'eng' ? 'none' : '';
   document.getElementById('secSrc').style.display = st.tab === 'eng' ? 'none' : '';
   document.getElementById('chB').innerHTML = BUCKETS.map(b => `<button data-b="${b}" class="${st.b.has(b) ? 'on' : ''}">${b}</button>`).join('') + `<button class="all ${st.b.size === 3 ? 'on' : ''}" data-b="*">All together</button>`;
@@ -369,23 +444,33 @@ function render() {
   document.getElementById('chS').innerHTML = srcs.length === 1
     ? `<button class="on" data-s="PM">Performance (PM)</button><span class="hint">Webinar, Influencer and Referral sales all count as RP, so they're under US · RP.</span>`
     : srcs.map(x => `<button data-s="${x}" class="${st.s.has(x) ? 'on' : ''}">${x === 'PM' ? 'Performance (PM)' : x}</button>`).join('') + `<button class="all ${allSrc ? 'on' : ''}" data-s="*">All sources</button>`;
+  const fd = firstDay(), ld = lastDay(), dF = document.getElementById('dFrom'), dT = document.getElementById('dTo');
+  [dF, dT].forEach(x => { x.min = fd; x.max = ld > WIN.night ? ld : WIN.night; x.classList.toggle('on', ranged()); });
+  dF.value = st.from; dT.value = st.to; document.getElementById('dClear').style.display = st.from || st.to ? '' : 'none';
+  document.getElementById('dHint').textContent = st.from && st.to && st.from > st.to ? 'From is after To' : (st.from || st.to) && !ranged() ? 'Pick both dates' : '';
+  document.getElementById('chE').innerHTML = ['Indian', 'Non-Indian'].map(x => `<button data-e="${x}" class="${st.eth === x ? 'on' : ''}">${x}</button>`).join('') + `<button class="all ${st.eth === 'all' ? 'on' : ''}" data-e="all">Both</button>`;
+  const eth = st.eth !== 'all';
+  document.getElementById('tgtSecs').style.display = eth ? 'none' : ''; document.getElementById('ethSec').style.display = eth ? '' : 'none';
+  if (eth) return renderEth(M, d);
   // story
   const mofuAhead = s.mofu < 0, salesAhead = s.sales < 0, big = s.conv >= s.ats ? 'conversion' : 'ticket size (ATS)';
-  const head = `${M.label} · ${DIVNAME[d]}: <b>${F.inr(s.rA)}</b> achieved against a target${M.full ? '' : ' to date'} of <b>${F.inr(s.rT)}</b> (${F.pct(s.pct)}). `;
+  const head = `${M.label} · ${DIVNAME[d]}: <b>${F.inr(s.rA)}</b> achieved against a target${M.range ? ' for these dates' : M.full ? '' : ' to date'} of <b>${F.inr(s.rT)}</b> (${F.pct(s.pct)}). `;
   document.getElementById('lede').innerHTML = !s.rT ? `${M.label} · ${DIVNAME[d]}: no target for this selection. Achieved <b>${F.inr(s.rA)}</b>.` :
     s.gap <= 0 ? head + `<b>Ahead by ${F.inr(-s.gap)}</b>.` :
     mofuAhead ? head + `The whole <b>${F.inr(s.gap)}</b> gap sits with Sales (<b>${F.inr(s.sales)}</b>), mostly ${big}. Marketing delivered more DCs than target, worth ${F.inr(-s.mofu)}.` :
     salesAhead ? head + `The <b>${F.inr(s.gap)}</b> gap comes from fewer DCs: Marketing is short by <b>${F.inr(s.mofu)}</b>. Sales won back <b>${F.inr(-s.sales)}</b> of it by converting better than target${s.ats > 0 ? `, though a lower ATS cost ${F.inr(s.ats)}` : ''}.` :
     head + `Of the <b>${F.inr(s.gap)}</b> gap, Sales owns <b>${F.inr(s.sales)}</b> (${F.pct(s.sales / s.gap * 100)}), mostly ${big}, and Marketing owns <b>${F.inr(s.mofu)}</b> (${F.pct(s.mofu / s.gap * 100)}).`;
   document.getElementById('hHead').textContent = `${DIVNAME[d]} · ${M.label}`;
-  document.getElementById('cardsSub').textContent = (M.full ? 'Full-month targets' : proText(M)) + ' · ' + selText() + '.';
+  document.getElementById('cardsSub').textContent = (M.range ? rangeText(M) : M.full ? 'Full-month targets' : proText(M)) + ' · ' + selText() + '.';
   let h = '';
-  h += card(M.full ? 'Target' : 'Target to date', F.inr(s.rT), `${F.num(s.uT)} units · ${s.dT ? F.num(s.dT) + ' DCs' : 'no DC target'}`);
+  h += card(M.range ? 'Target for these dates' : M.full ? 'Target' : 'Target to date', F.inr(s.rT), `${F.num(s.uT)} units · ${s.dT ? F.num(s.dT) + ' DCs' : 'no DC target'}`);
   h += card('Achieved', F.inr(s.rA), `${F.pct(s.pct)} of target · ${F.num(s.uA)} units · ${F.num(s.dA)} DCs`, '', s.pct >= 100 ? 'ok' : '');
   if (s.uT) h += card('Units', `${F.num(s.uA)} <small style="font-size:13px;color:var(--mut)">of ${F.num(s.uT)}</small>`, `${F.pct(s.uA / s.uT * 100)} of unit target · ${s.uA >= s.uT ? F.num(s.uA - s.uT) + ' ahead' : F.num(s.uT - s.uA) + ' short'}`, '', s.uA >= s.uT ? 'ok' : 'bad');
-  h += card(M.full ? 'Gap to target' : 'Gap to date', s.gap < 0 ? F.inr(-s.gap) + ' ahead' : F.inr(s.gap), s.gap < 0 ? 'Ahead of target' : `${F.pct(100 - (s.pct || 0))} short`, '', s.gap > 0 ? 'bad' : 'ok');
+  h += card(M.range ? 'Gap for these dates' : M.full ? 'Gap to target' : 'Gap to date', s.gap < 0 ? F.inr(-s.gap) + ' ahead' : F.inr(s.gap), s.gap < 0 ? 'Ahead of target' : `${F.pct(100 - (s.pct || 0))} short`, '', s.gap > 0 ? 'bad' : 'ok');
   h += card('Sales gap', salesAhead ? F.inr(-s.sales) + ' ahead' : F.inr(s.sales), `Conversion ${F.inr(s.conv)} + ticket size ${F.inr(s.ats)} (revenue effect)`, 'key', salesAhead ? 'ok' : '');
   h += card('Marketing gap', mofuAhead ? F.inr(-s.mofu) + ' ahead' : F.inr(s.mofu), mofuAhead ? 'More DCs than target' : 'Fewer DCs, at target conversion and ATS', '', mofuAhead ? 'ok' : s.mofu > 0 ? 'bad' : '');
+  if (M.range && M.months.length) { const mt = monthTarget(M);
+    h += card(M.months.length > 1 ? 'Month targets (' + M.months.map(x => mName(x).slice(0, 3)).join(' + ') + ')' : mName(M.months[0]) + ' target', F.inr(mt), `${F.pct(mt ? s.rA / mt * 100 : null)} of it achieved in these dates · ${F.inr(mt - s.rA)} still to go`); }
   if (!M.full) { const ft = fullTarget(), left = ft - s.rA, dl = M.days - M.day;
     h += card('Full-month target', F.inr(ft), `${F.pct(s.rA / ft * 100)} achieved · ${F.inr(left)} still to go`);
     h += card('Needed per day', F.inr(left / dl), `Over the ${F.num(dl)} days left in ${M.name} · so far ${F.inr(s.rA / M.day)}/day`); }
@@ -556,7 +641,7 @@ function bySrc() {
 
 function buckets() {
   const M = MONTH[month()], d = div();
-  document.getElementById('bucketSub').textContent = (M.full ? '' : proText(M) + '. ') + 'Conversion = units ÷ DCs. Rolling has no DC target, so its whole gap is Sales.' + (d === 'ALL' ? ' Grouped by division.' : '');
+  document.getElementById('bucketSub').textContent = (M.range ? rangeText(M) + '. ' : M.full ? '' : proText(M) + '. ') + 'Conversion = units ÷ DCs. Rolling has no DC target, so its whole gap is Sales.' + (d === 'ALL' ? ' Grouped by division.' : '');
   const rs = sel().filter(r => r.rT || r.rA || r.dA).sort((a, b) => (a.div > b.div ? 1 : a.div < b.div ? -1 : 0) || SOURCES.indexOf(a.src) - SOURCES.indexOf(b.src) || BUCKETS.indexOf(a.b) - BUCKETS.indexOf(b.b));
   const pc = (u, dd) => dd ? u / dd * 100 : null;
   let h = `<thead><tr><th>Source · lead month</th><th class="bl">DC target</th><th>DCs</th><th class="bl">Unit target</th><th>Units</th><th class="bl">DC2E target</th><th>DC2E</th><th class="bl">ATS target</th><th>ATS</th><th class="bl">Revenue target</th><th>Revenue</th><th class="bl">Marketing</th><th>Sales · conv</th><th>Sales · ticket size ₹</th></tr></thead><tbody>`;
@@ -635,7 +720,16 @@ document.getElementById('segView').addEventListener('click', e => { const b = e.
   document.querySelectorAll('#segView button').forEach(x => x.classList.toggle('on', x === b));
   const t = b.dataset.v === 'tgt'; document.getElementById('viewTgt').style.display = t ? '' : 'none'; document.getElementById('viewRep').style.display = t ? 'none' : '';
   if (t) tgDraw(); else render(); });
-document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; drawTabs(); render(); });
+document.getElementById('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t;
+  if (t === 'R') { if (st.tab === 'eng') st.tab = RMONTHS[RMONTHS.length - 1] || ''; }
+  else { if (t !== 'eng') { st.from = ''; st.to = ''; } st.tab = t; }
+  drawTabs(); render(); });
+const onDate = () => { const f = document.getElementById('dFrom').value, t = document.getElementById('dTo').value, fd = firstDay();
+  st.from = f && fd && f < fd ? fd : f; st.to = t; if (f && fd && f < fd) toast(`Day-by-day numbers start on ${fmtNight(fd)}, so the range starts there.`);
+  drawTabs(); render(); };
+document.getElementById('dFrom').addEventListener('change', onDate); document.getElementById('dTo').addEventListener('change', onDate);
+document.getElementById('dClear').addEventListener('click', () => { st.from = ''; st.to = ''; drawTabs(); render(); });
+document.getElementById('chE').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.eth = b.dataset.e; render(); });
 document.getElementById('segDiv').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.div = b.dataset.d; document.querySelectorAll('#segDiv button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 document.getElementById('segEng').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.eng = b.dataset.m; document.querySelectorAll('#segEng button').forEach(x => x.classList.toggle('on', x === b)); render(); });
 document.getElementById('chB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.b;
