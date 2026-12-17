@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Revenue Pulse · Business Command Centre</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#F3F5F9;--panel:#fff;--panel2:#F6F8FB;--line:#E3E8EF;--txt:#1F2A44;--mut:#5F6B82;--dim:#8A94A8;
+:root{--bg:#F3F5F9;--panel:#fff;--panel2:#F6F8FB;--line:#E3E8EF;--txt:#1d1d1f;--mut:#5F6B82;--dim:#8A94A8;
 --accent:#2F5BEA;--accent-s:#EEF3FF;--accent-d:#2246C2;
 --mkt:#0EA5A0;--conv:#4F46E5;--ats:#A78BFA;--total:#E4572E;--ahead:#16A34A;
 --grn:#15803D;--grn-bg:#E8F7EE;--red:#C2410C;--red-bg:#FFF0E8;--amb:#A16207;--amb-bg:#FEF6E0;
 --r:20px;--rc:14px;--sh:0 14px 30px rgba(31,42,68,.06)}
-body{background:var(--bg);color:var(--txt);font:600 13px/1.5 'Quicksand',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--txt);font:600 13px/1.5 -apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1240px;margin:0 auto;padding:26px 28px 60px}
 .apptabs{background:#0e1d2a;display:flex;align-items:flex-end;gap:2px;padding:8px 22px 0;overflow-x:auto}
-.apptabs a{color:#b9c8d6;text-decoration:none;font:600 12.5px/1.5 'Quicksand',sans-serif;padding:8px 16px 9px;border-radius:8px 8px 0 0;white-space:nowrap}
+.apptabs a{color:#b9c8d6;text-decoration:none;font:600 12.5px/1.5 -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:8px 16px 9px;border-radius:8px 8px 0 0;white-space:nowrap}
 .apptabs a:hover{color:#fff;background:rgba(255,255,255,.06)}
 .apptabs a.on{background:var(--bg);color:var(--txt);font-weight:700}
 .protobar{background:#FEF6E0;color:#7A5A07;font-size:12px;padding:7px 22px;border-bottom:1px solid #F3DFA2}
@@ -23,44 +23,44 @@ body{background:var(--bg);color:var(--txt);font:600 13px/1.5 'Quicksand',system-
 .vsw .seg button{padding:8px 18px}
 .tg table{font-size:12.5px}
 .tg td,.tg th{padding:6px 8px}
-.tg input{width:110px;font:600 12.5px 'Quicksand',sans-serif;text-align:right;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
+.tg input{width:110px;font:600 12.5px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;text-align:right;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--txt)}
 .tg input:focus{outline:none;border-color:var(--accent)}
 .tg input.err{border-color:var(--red);background:var(--red-bg)}
 .tg td.auto{color:var(--mut)}
 .tg .na{color:var(--dim);font-size:11px}
 .tgbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.tgbar select{font:700 13px 'Quicksand',sans-serif;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--txt)}
-.btn{border:0;border-radius:999px;font:700 12.5px 'Quicksand',sans-serif;padding:9px 18px;cursor:pointer}
+.tgbar select{font:700 13px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--txt)}
+.btn{border:0;border-radius:999px;font:700 12.5px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:9px 18px;cursor:pointer}
 .btn.pri{background:var(--accent);color:#fff}.btn.sec2{background:var(--panel2);color:var(--txt);border:2px solid var(--line)}
 .tgnote{font-size:12px;color:var(--mut)}
 #viewRep.dim{opacity:.4;pointer-events:none;transition:opacity .2s}
 .gate{max-width:520px;margin:80px auto;text-align:center;background:#fff;border-radius:var(--r);padding:36px 28px;box-shadow:var(--sh)}
 .gate h1{margin-bottom:8px}.gate p{color:var(--mut);margin-bottom:18px}.gate #gbtn{display:flex;justify-content:center}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1F2A44;color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;display:none;z-index:50}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 18px;border-radius:999px;font-size:12.5px;display:none;z-index:50}
 .kicker{font-size:12px;font-weight:700;color:var(--accent)}
 h1{font-size:27px;font-weight:700;letter-spacing:-.02em;margin:4px 0 6px}
 h1 em{font-style:normal;color:var(--mut);font-weight:600}
 .lede{color:var(--mut);font-size:13.5px;max-width:100ch}
 .lede b{color:var(--txt)}
 .tabs{display:flex;gap:6px;margin:20px 0 0;border-bottom:2px solid var(--line)}
-.tabs button{border:0;background:transparent;font:700 14px 'Quicksand',sans-serif;color:var(--mut);padding:10px 18px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
+.tabs button{border:0;background:transparent;font:700 14px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;color:var(--mut);padding:10px 18px;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer}
 .tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 0 18px;padding:12px 18px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);position:sticky;top:10px;z-index:10;box-shadow:0 4px 10px rgba(31,42,68,.05)}
 .grp{display:flex;align-items:center;gap:8px}
 .grp>span{font-size:11.5px;font-weight:700;color:var(--mut)}
 .seg{display:inline-flex;gap:2px;background:var(--panel2);border-radius:999px;padding:3px}
-.seg button{border:0;background:transparent;color:var(--txt);font:700 12.5px 'Quicksand',sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--txt);font:700 12.5px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
 .seg button:hover{background:#fff}
 .seg button.on{background:var(--accent);color:#fff}
 .chips{display:inline-flex;gap:6px;flex-wrap:wrap}
-.chips button{border:2px solid var(--line);background:#fff;color:var(--mut);font:700 12px 'Quicksand',sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}
+.chips button{border:2px solid var(--line);background:#fff;color:var(--mut);font:700 12px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;padding:5px 12px;border-radius:999px;cursor:pointer}
 .chips button.on{border-color:var(--accent);background:var(--accent-s);color:var(--accent-d)}
 .chips button:disabled{opacity:.4;cursor:not-allowed}
 .chips .all{border-style:dashed}
 .chips .all.on{border-style:solid;background:var(--accent);border-color:var(--accent);color:#fff}
-.dt{font:700 12px 'Quicksand',sans-serif;color:var(--txt);border:2px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+.dt{font:700 12px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;color:var(--txt);border:2px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
 .dt:focus{outline:none;border-color:var(--accent)}.dt.on{border-color:var(--accent);background:var(--accent-s)}
-.lnkb{border:0;background:none;font:700 12px 'Quicksand',sans-serif;color:var(--accent);cursor:pointer;padding:4px 6px}
+.lnkb{border:0;background:none;font:700 12px -apple-system,BlinkMacSystemFont,'Inter',sans-serif;color:var(--accent);cursor:pointer;padding:4px 6px}
 .grp .hint{font-size:11.5px;color:var(--mut)}
 tr.me td{background:var(--accent-s)}
 .ebar{display:grid;grid-template-columns:120px 1fr 70px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px}.ebar .t{height:12px;border-radius:12px;background:var(--panel2);position:relative}.ebar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:12px}.ebar .t s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--txt)}
@@ -118,15 +118,101 @@ details summary{cursor:pointer;color:var(--txt);font-weight:700}
 details ul{margin:8px 0 0 18px}
 .foot{color:var(--dim);font-size:11px;margin-top:18px}
 @media print{.ctl{position:static}.sec{box-shadow:none;break-inside:avoid}}
+/* ═══ clear style (overrides the original look; layout rules above stay) ═══ */
+:root{--bg:#fff;--panel:#f5f5f7;--panel2:#fff;--line:#e8e8ed;--txt:#1d1d1f;--mut:#6e6e73;--dim:#86868b;
+--accent:#0071e3;--accent-s:#e8f2fd;--accent-d:#0058b0;--grn:#1b8a4b;--grn-bg:#e3f4ea;--red:#d0342c;--red-bg:#fde8e6;--amb:#b26a00;--amb-bg:#fdf0dc;
+--r:22px;--rc:16px;--sh:none;--sys:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,'Segoe UI',Roboto,sans-serif;--std:cubic-bezier(.2,0,0,1)}
+html{scroll-padding-top:120px}
+body{font:400 14px/1.47 var(--sys);letter-spacing:-.01em}
+button,input,select{letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.gnav{position:sticky;top:0;z-index:50;height:44px;background:rgba(251,251,253,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.gnav .in{max-width:1240px;margin:0 auto;height:100%;padding:0 22px;display:flex;align-items:center;gap:26px;font-size:12.5px;overflow-x:auto;scrollbar-width:none}
+.gnav .in::-webkit-scrollbar{display:none}
+.gnav a{color:var(--txt);opacity:.78;white-space:nowrap;text-decoration:none}.gnav a:hover{opacity:1}
+.gnav a.brand{font-size:14px;font-weight:600;opacity:1;margin-right:auto}
+.gnav a[aria-current=page]{opacity:1;font-weight:600}
+.lnav{position:sticky;top:44px;z-index:40;height:52px;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+body:has(#app[style*="display:none"]) .lnav{display:none}
+.lnav .in{max-width:1240px;margin:0 auto;height:100%;padding:0 28px;display:flex;align-items:center;gap:18px}
+.lnav .t{font-size:21px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;margin-right:auto}
+.lnav .vsw{margin:0;flex-wrap:nowrap}
+.lnav .tgnote{white-space:nowrap}
+@media(max-width:760px){.lnav .t{display:none}.lnav .tgnote{display:none}}
+.wrap{padding:30px 28px 80px}
+.kicker{font-size:14px;font-weight:600;color:var(--mut)}
+h1{font-size:clamp(28px,3.4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:6px 0 10px}
+h1 em{font-weight:600;color:var(--mut)}
+.lede{font-size:17px;line-height:1.42;letter-spacing:-.015em;max-width:860px}
+.tabs{border-bottom:0;gap:4px;margin-top:26px;flex-wrap:wrap}
+.tabs button{font:500 13px var(--sys);border:0;margin:0;padding:7px 14px;border-radius:999px;color:var(--mut);transition:background .2s,color .2s}
+.tabs button:hover{color:var(--txt);background:var(--panel)}
+.tabs button.on{background:var(--txt);color:#fff;font-weight:600}
+.ctl{top:104px;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line);box-shadow:0 6px 20px -14px rgba(0,0,0,.25);border-radius:18px}
+.grp>span{font-size:12.5px;font-weight:600}
+.seg{background:var(--panel);border-radius:10px;padding:2px}
+.seg button{font:500 13px var(--sys);border-radius:8px;padding:5px 12px;color:var(--mut);transition:background .2s,color .2s}
+.seg button:hover{background:transparent;color:var(--txt)}
+.seg button.on{background:#fff;color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vsw .seg button{padding:5px 14px}
+.chips button{font:500 12.5px var(--sys);border:0;background:var(--panel);color:var(--txt);padding:5px 12px;transition:background .2s,color .2s}
+.chips button:hover{background:var(--line)}
+.chips button.on{background:var(--txt);color:#fff}
+.chips .all{border:0}.chips .all.on{background:var(--txt);color:#fff}
+.dt,.tgbar select{font:500 13px var(--sys);border:1px solid #d2d2d7;border-radius:10px;padding:5px 9px}
+.dt.on{border-color:var(--accent);background:var(--accent-s)}
+.lnkb{font:500 13px var(--sys)}
+.btn{font:500 13px var(--sys);padding:7px 16px;transition:opacity .2s,transform .15s}.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--txt);color:#fff}.btn.sec2{background:var(--panel);border:0}
+.btn:hover{opacity:.85}
+.sec{border-radius:22px;padding:26px 28px 28px;margin-bottom:22px}
+.sec h2{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.2}
+.sub{font-size:14px;margin:6px 0 16px}
+.cards{gap:14px}
+.card{border-radius:18px;padding:18px 20px}
+.card .l{font-size:13px;font-weight:600}
+.card .v{font-size:30px;letter-spacing:-.03em}
+.card .s{font-size:12.5px}
+.card.key{outline:0;box-shadow:inset 0 0 0 2px var(--txt)}
+.note{border:0;background:#fff;border-radius:16px;padding:12px 16px;font-size:13.5px}
+.tw{border:0;background:#fff;border-radius:16px}
+table{font-size:13px}
+th{font-size:12px;font-weight:600;border-bottom:1px solid #d2d2d7;padding:10px 10px}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+tbody tr:hover td{background:#fafafc}
+tr.gh td,tr.tot td{background:var(--panel)}
+tr.tot td{border-top:1px solid #d2d2d7}
+th.bl,td.bl{border-left:1px solid var(--line)}
+.chip{font-weight:600;font-size:12px}
+.drv .d{background:#fff;border-radius:16px;border-left-width:4px}
+.drv .m{font-size:22px;letter-spacing:-.02em}
+.own .r{background:#fff}
+.sbar{background:#fff}
+.tip{border:0;background:var(--txt);color:#fff;border-radius:10px;box-shadow:none;font-size:12.5px;padding:7px 10px}
+details{box-shadow:none;background:var(--panel);border-radius:22px;padding:18px 24px;font-size:13.5px}
+details summary{color:var(--accent);font-weight:600}
+.gate{box-shadow:none;background:var(--panel);border-radius:22px}
+.gate p{font-size:17px}
+.toast{background:var(--txt);font-size:13px;border-radius:12px}
+.tg input{font:500 13px var(--sys);border:1px solid #d2d2d7;border-radius:10px}
+.tg input:focus{border-color:var(--accent)}
+.foot{font-size:12px}
+#viewRep,#viewTgt{animation:vin .35s var(--std)}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){#viewRep,#viewTgt{animation:none}*{transition:none!important}}
+@media(max-width:780px){.wrap{padding:22px 16px 60px}.sec{padding:22px 18px}.ctl{position:static}}
+.card .v{font-size:26px;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+.seg{flex-wrap:wrap}.seg button{white-space:nowrap}
+@media(max-width:780px){.card .v{font-size:24px}}
 </style>
 </head>
 <body>
-<nav class="apptabs" aria-label="Command centre sections"><a href="https://bhanzudashboard.github.io/businesscommandcenter/" target="_top">Business Command Centre</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top">Daily KRA</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top">Team</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top">Predictive</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/pulse.html" target="_top" class="on" aria-current="page">Revenue Pulse</a></nav>
+<nav class="gnav" aria-label="Command centre sections"><div class="in"><a class="brand" href="https://bhanzudashboard.github.io/businesscommandcenter/" target="_top">Business Command Centre</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top">Daily KRA</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top">Team</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top">Predictive</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/pulse.html" target="_top" aria-current="page">Revenue Pulse</a></div></nav>
+<div class="lnav"><div class="in"><span class="t">Revenue Pulse</span><div class="vsw"><div class="seg" id="segView"><button data-v="rep" class="on">Report</button><button data-v="tgt">Set targets</button></div><span class="tgbar"><span class="tgnote" id="asOf"></span><button class="btn sec2" id="btnRefresh">Refresh now</button></span></div></div></div>
 <div id="gate"></div>
 <div class="wrap" id="app" style="display:none">
   <div class="kicker">Sales leadership · US & Canada · Math + English</div>
-  <h1>Revenue Pulse <em>— revenue and units vs target</em></h1>
-  <div class="vsw"><div class="seg" id="segView"><button data-v="rep" class="on">Report</button><button data-v="tgt">Set targets</button></div><span class="tgbar"><span class="tgnote" id="asOf"></span><button class="btn sec2" id="btnRefresh">Refresh now</button></span></div>
+  <h1>Revenue and units against target</h1>
   <div id="viewTgt" style="display:none"></div>
   <div id="viewRep">
   <p class="lede" id="lede" style="margin-top:14px"></p>
@@ -503,10 +589,10 @@ function wf(s) {
   ticks(lo, hi).forEach(v => { svg += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#EDF0F5"/><text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">${F.short(v)}</text>`; });
   svg += `<line x1="${x(0)}" x2="${x(0)}" y1="${m.t}" y2="${H - m.b}" stroke="#5F6B82" stroke-width="1.5"/>`;
   steps.forEach((t, i) => { const y = m.t + i * rowH + (rowH - bh) / 2, x0 = x(Math.min(t.a, t.b)), w = Math.max(2, Math.abs(x(t.b) - x(t.a)));
-    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${t.k}</text>`;
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1d1d1f">${t.k}</text>`;
     svg += `<rect data-i="${i}" x="${x0}" y="${y}" width="${w}" height="${bh}" rx="5" style="fill:${t.c}"/>`;
     const left = t.v < 0 && x0 - 56 > m.l, lx = left ? x0 - 6 : x(Math.max(t.a, t.b)) + 6;
-    svg += `<text x="${lx}" y="${y + bh / 2}" dy=".35em" text-anchor="${left ? 'end' : 'start'}" font-size="11.5" font-weight="700" fill="#1F2A44">${F.short(t.v)}</text>`;
+    svg += `<text x="${lx}" y="${y + bh / 2}" dy=".35em" text-anchor="${left ? 'end' : 'start'}" font-size="11.5" font-weight="700" fill="#1d1d1f">${F.short(t.v)}</text>`;
     if (i < steps.length - 2) svg += `<line x1="${x(t.b)}" x2="${x(t.b)}" y1="${y + bh}" y2="${y + rowH}" stroke="#8A94A8" stroke-dasharray="3 3"/>`; });
   el.innerHTML = svg + '</svg><div class="tip"></div>';
   atsNote(s);
@@ -533,8 +619,8 @@ function bridge(s) {
   steps.forEach((t, i) => { const cx = m.l + cw * i + cw / 2, top = y(Math.max(t.a, t.b)), h = Math.max(3, Math.abs(y(t.a) - y(t.b)));
     svg += `<rect data-i="${i}" x="${cx - bw / 2}" y="${top}" width="${bw}" height="${h}" rx="6" fill="${t.c}"/>`;
     const lab = t.tot ? F.short(t.v) : (t.v >= 0 ? '+' : '') + F.short(t.v);
-    svg += `<text x="${cx}" y="${top - 8}" text-anchor="middle" font-size="14" font-weight="700" fill="${t.tot ? '#1F2A44' : t.c}">${lab}</text>`;
-    svg += `<text x="${cx}" y="${H - m.b + 20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F2A44">${t.k}</text>`;
+    svg += `<text x="${cx}" y="${top - 8}" text-anchor="middle" font-size="14" font-weight="700" fill="${t.tot ? '#1d1d1f' : t.c}">${lab}</text>`;
+    svg += `<text x="${cx}" y="${H - m.b + 20}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d1d1f">${t.k}</text>`;
     if (!t.tot) svg += `<text x="${cx}" y="${H - m.b + 36}" text-anchor="middle" font-size="11" fill="#5F6B82">${t.v >= 0 ? 'gained' : 'lost'}</text>`;
     if (t.tot && i) svg += `<text x="${cx}" y="${H - m.b + 36}" text-anchor="middle" font-size="11" fill="#5F6B82">${F.pct(s.pct)} of target</text>`;
     if (i < steps.length - 1) { const nx = m.l + cw * (i + 1) + cw / 2 - bw / 2; svg += `<line x1="${cx + bw / 2}" x2="${nx}" y1="${y(t.b)}" y2="${y(t.b)}" stroke="#8A94A8" stroke-dasharray="3 3"/>`; } });
@@ -571,11 +657,11 @@ function bk(id, f) {
   let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Revenue vs target by lead month">`;
   ticks(0, hi).forEach(v => { svg += `<line x1="${x(v)}" x2="${x(v)}" y1="${m.t}" y2="${H - m.b}" stroke="#EDF0F5"/><text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">${U ? F.num(v) : F.short(v)}</text>`; });
   items.forEach((it, i) => { const tT = U ? it.t.uT : it.t.rT, tA = U ? it.t.uA : it.t.rA, fm = U ? F.num : F.short, y = m.t + i * rowH + 10, bh = 22, p = tT ? tA / tT : null, c = p == null ? '#94A3B8' : p >= 1 ? '#16A34A' : '#E4572E';
-    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${it.b}</text>`;
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1d1d1f">${it.b}</text>`;
     svg += `<rect x="${m.l}" y="${y}" width="${x(hi / 1.05) - m.l}" height="${bh}" rx="5" fill="#F1F4F9"/>`;
     svg += `<rect data-i="${i}" x="${m.l}" y="${y}" width="${Math.max(2, x(tA) - m.l)}" height="${bh}" rx="5" fill="${c}"/>`;
-    if (tT) svg += `<line x1="${x(tT)}" x2="${x(tT)}" y1="${y - 5}" y2="${y + bh + 5}" stroke="#1F2A44" stroke-width="3"/>`;
-    svg += `<text x="${m.l}" y="${y + bh + 15}" font-size="11" fill="#5F6B82">${fm(tA)}${U ? ' units' : ''} of ${fm(tT)} · <tspan font-weight="700" fill="#1F2A44">${p == null ? 'no target' : F.pct(p * 100)}</tspan></text>`; });
+    if (tT) svg += `<line x1="${x(tT)}" x2="${x(tT)}" y1="${y - 5}" y2="${y + bh + 5}" stroke="#1d1d1f" stroke-width="3"/>`;
+    svg += `<text x="${m.l}" y="${y + bh + 15}" font-size="11" fill="#5F6B82">${fm(tA)}${U ? ' units' : ''} of ${fm(tT)} · <tspan font-weight="700" fill="#1d1d1f">${p == null ? 'no target' : F.pct(p * 100)}</tspan></text>`; });
   el.innerHTML = svg + '</svg><div class="tip"></div>';
   hoverTips(el, items.map(i => `${i.b}: ${F.inr(i.t.rA)} achieved vs ${F.inr(i.t.rT)} target · ${F.num(i.t.uA)} of ${F.num(i.t.uT)} units`));
 }
@@ -589,10 +675,10 @@ function fn(s) {
   let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Funnel attainment">`;
   [0, 50, 100].concat(hi > 150 ? [150] : []).forEach(v => svg += `<text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">${v}%</text>`);
   ms.forEach((it, i) => { const y = m.t + i * rowH + 8, bh = 20, c = it.p >= 100 ? '#16A34A' : '#E4572E';
-    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${it.k}</text>`;
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1d1d1f">${it.k}</text>`;
     svg += `<rect data-i="${i}" x="${m.l}" y="${y}" width="${Math.max(2, x(it.p) - m.l)}" height="${bh}" rx="5" fill="${c}"/>`;
-    svg += `<text x="${x(it.p) + 6}" y="${y + bh / 2}" dy=".35em" font-size="11.5" font-weight="700" fill="#1F2A44">${it.p.toFixed(0)}%</text>`; });
-  svg += `<line x1="${x(100)}" x2="${x(100)}" y1="${m.t}" y2="${H - m.b}" stroke="#1F2A44" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    svg += `<text x="${x(it.p) + 6}" y="${y + bh / 2}" dy=".35em" font-size="11.5" font-weight="700" fill="#1d1d1f">${it.p.toFixed(0)}%</text>`; });
+  svg += `<line x1="${x(100)}" x2="${x(100)}" y1="${m.t}" y2="${H - m.b}" stroke="#1d1d1f" stroke-width="1.5" stroke-dasharray="4 3"/>`;
   el.innerHTML = svg + '</svg><div class="tip"></div>';
   hoverTips(el, ms.map(x => `${x.k}: ${x.f(x.a)} vs target ${x.f(x.t)}`));
 }
@@ -606,13 +692,13 @@ function srcPct() {
   const ps = L.flatMap(o => [o.t.rT ? o.t.rA / o.t.rT * 100 : 0, o.t.uT ? o.t.uA / o.t.uT * 100 : 0]), hi = Math.max(120, ...ps), x = v => m.l + v / hi * (W - m.l - m.r);
   let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Revenue and units % of target by source">`, tips = [];
   L.forEach((o, i) => { const y = m.t + i * rowH + 6, nm = o.src === 'PM' ? 'Performance (PM)' : o.src === 'All' ? 'English' : o.src;
-    svg += `<text x="${m.l - 10}" y="${y + 18}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${nm}</text>`;
+    svg += `<text x="${m.l - 10}" y="${y + 18}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1d1d1f">${nm}</text>`;
     [['Revenue', o.t.rA, o.t.rT, F.short], ['Units', o.t.uA, o.t.uT, F.num]].forEach(([k, a, t, fm], j) => { const yy = y + j * 20, p = t ? a / t * 100 : null;
       if (p == null) { svg += `<text x="${m.l}" y="${yy + 8}" dy=".35em" font-size="10.5" fill="#8A94A8">${k}: no target</text>`; return; }
       tips.push(`${nm} · ${k}: ${fm(a)} of ${fm(t)} (${p.toFixed(0)}%)`);
       svg += `<rect data-i="${tips.length - 1}" x="${m.l}" y="${yy}" width="${Math.max(2, x(p) - m.l)}" height="16" rx="4" fill="${p >= 100 ? '#16A34A' : '#E4572E'}" opacity="${j ? .7 : 1}"/>`;
-      svg += `<text x="${Math.max(x(p), x(100)) + 8}" y="${yy + 8}" dy=".35em" font-size="11" font-weight="700" fill="#1F2A44">${k} ${p.toFixed(0)}%</text>`; }); });
-  svg += `<line x1="${x(100)}" x2="${x(100)}" y1="0" y2="${H - m.b + 6}" stroke="#1F2A44" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x(100)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">100%</text>`;
+      svg += `<text x="${Math.max(x(p), x(100)) + 8}" y="${yy + 8}" dy=".35em" font-size="11" font-weight="700" fill="#1d1d1f">${k} ${p.toFixed(0)}%</text>`; }); });
+  svg += `<line x1="${x(100)}" x2="${x(100)}" y1="0" y2="${H - m.b + 6}" stroke="#1d1d1f" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x(100)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#8A94A8">100%</text>`;
   el.innerHTML = L.length ? svg + '</svg><div class="tip"></div>' : '<p class="tgnote">No targets for this selection.</p>';
   hoverTips(el, tips);
 }
@@ -626,9 +712,9 @@ function bySrc() {
   const x = v => m.l + (v - lo) / ((hi - lo) || 1) * (W - m.l - m.r);
   let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Gap by source">`;
   L.forEach((o, i) => { const y = m.t + i * rowH + 6, bh = 20, g = o.t.gap;
-    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1F2A44">${o.src === 'PM' ? 'Performance (PM)' : o.src}</text>`;
+    svg += `<text x="${m.l - 10}" y="${y + bh / 2}" dy=".35em" text-anchor="end" font-size="12" font-weight="700" fill="#1d1d1f">${o.src === 'PM' ? 'Performance (PM)' : o.src}</text>`;
     svg += `<rect data-i="${i}" x="${Math.min(x(0), x(g))}" y="${y}" width="${Math.max(2, Math.abs(x(g) - x(0)))}" height="${bh}" rx="5" fill="${g > 0 ? '#E4572E' : '#16A34A'}"/>`;
-    svg += `<text x="${Math.max(x(0), x(g)) + 6}" y="${y + bh / 2}" dy=".35em" font-size="11.5" font-weight="700" fill="#1F2A44">${g > 0 ? F.short(g) + ' behind' : F.short(-g) + ' ahead'}</text>`; });
+    svg += `<text x="${Math.max(x(0), x(g)) + 6}" y="${y + bh / 2}" dy=".35em" font-size="11.5" font-weight="700" fill="#1d1d1f">${g > 0 ? F.short(g) + ' behind' : F.short(-g) + ' ahead'}</text>`; });
   svg += `<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}" stroke="#5F6B82" stroke-width="1.5"/>`;
   el.innerHTML = svg + '</svg><div class="tip"></div>';
   hoverTips(el, L.map(o => `${o.src}: ${F.inr(o.t.rA)} of ${F.inr(o.t.rT)}`));
@@ -739,5 +825,6 @@ document.getElementById('chS').addEventListener('click', e => { const b = e.targ
 let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
 boot();
 </script>
+
 </body>
 </html>
