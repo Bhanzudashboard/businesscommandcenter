@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="look.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Predictive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,7 +157,91 @@ summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)}
 @media (max-width:860px){.hero.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:780px){.hero,.hero.three,.warns,.warns.solo,.grid2{grid-template-columns:minmax(0,1fr)!important}.tile .big{font-size:32px}.sl{grid-template-columns:110px 1fr 60px}.ph{padding:22px 20px 6px}.pb{padding:8px 20px 22px}.help dl{grid-template-columns:1fr}.wrap{padding:22px 16px 60px}}
 </style>
-</head>
+<style>
+/* panels rise in as they enter the screen */
+.ccm-r{opacity:0;transform:translateY(42px) scale(.985);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.ccm-r.ccm-in{opacity:1;transform:none}
+/* white dot cursor */
+#ccmCur{position:fixed;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#fff;pointer-events:none;z-index:9999;mix-blend-mode:difference;transition:width .25s var(--ease),height .25s var(--ease),left .25s var(--ease),top .25s var(--ease)}
+#ccmCur.big{width:40px;height:40px;left:-20px;top:-20px}
+@media (hover:none){#ccmCur{display:none}}
+
+/* ── month story ── */
+#ccmStory{position:relative}
+#ccmStory[hidden]{display:none}
+.cs-hero{max-width:1180px;margin:0 auto;padding:26px 22px 0}
+.cs-frame{position:relative;height:min(62vh,560px);min-height:400px;border-radius:38px;overflow:hidden;background:#0b0d1a;box-shadow:0 40px 120px -40px rgba(124,92,255,.55);transform:scale(.94);opacity:0;transition:transform 1.2s var(--ease),opacity 1s var(--ease)}
+.cs-frame.in{transform:none;opacity:1}
+.cs-scene{position:absolute;inset:0;opacity:0;transition:opacity .9s ease}
+.cs-scene.on{opacity:1}
+.cs-bg{position:absolute;inset:-6%;transform:scale(1.04)}
+.cs-scene.on .cs-bg{animation:csKb 7s linear forwards}
+@keyframes csKb{to{transform:scale(1.14) translate(-1.5%,1%)}}
+.cs-txt{position:absolute;left:44px;bottom:44px;right:48%;z-index:2}
+.cs-k{font-size:15px;font-weight:600;color:rgba(255,255,255,.82)}
+.cs-big{font-size:clamp(48px,8vw,112px);font-weight:900;letter-spacing:-.05em;line-height:1;margin:6px 0 10px;color:#fff;font-variant-numeric:tabular-nums}
+.cs-s{font-size:16px;color:rgba(255,255,255,.82);max-width:440px;line-height:1.45}
+.cs-viz{position:absolute;right:6%;top:50%;width:min(36%,330px);aspect-ratio:1;transform:translateY(-50%);z-index:2}
+.cs-dots{position:absolute;left:44px;top:34px;display:flex;gap:8px;z-index:3}
+.cs-dots i{width:34px;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+.cs-dots i b{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+.cs-dots i.on b{animation:csBar 6s linear forwards}
+@keyframes csBar{to{transform:scaleX(1)}}
+.cs-skip{position:absolute;right:28px;top:26px;z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;border-radius:99px;padding:7px 14px;font:600 13px var(--body);cursor:pointer}
+.cs-skip:hover{background:rgba(255,255,255,.15)}
+.cs-sect{max-width:1180px;margin:0 auto;padding:70px 22px 10px;text-align:center}
+.cs-sect h2{font-size:clamp(34px,5vw,60px);font-weight:900;letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.cs-sect p{color:var(--mute);max-width:620px;margin:10px auto 0}
+.cs-pills{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:30px}
+.cs-pill{display:flex;flex-direction:column;align-items:center;border:1.5px solid rgba(255,255,255,.22);border-radius:99px;padding:12px 24px;color:#fff;text-decoration:none!important;font-weight:800;letter-spacing:.02em;background:rgba(255,255,255,.03);opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .7s var(--ease),border-color .4s,box-shadow .4s,background .4s}
+.cs-pill small{font-weight:500;color:var(--mute);font-size:12px;letter-spacing:0;margin-top:2px}
+.cs-pill.in{opacity:1;transform:none}
+.cs-pill.glow,.cs-pill:hover{border-color:transparent;background:linear-gradient(#0b0d1a,#0b0d1a) padding-box,var(--grad) border-box;box-shadow:0 0 34px -6px rgba(124,92,255,.75)}
+.cs-st{position:relative;height:240vh}
+.cs-stage{position:sticky;top:0;height:100vh;overflow:hidden;perspective:1400px}
+.cs-half{position:absolute;left:50%;top:50%;width:min(26vw,360px);height:min(64vh,470px);margin:calc(min(64vh,470px)/-2) 0 0 calc(min(26vw,360px)/-2);border-radius:34px;overflow:hidden;will-change:transform,opacity;opacity:0;box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+.cs-in{position:absolute;inset:0;padding:26px;color:#fff}
+.cs-vl{font-size:12.5px;font-weight:700;opacity:.85}
+.cs-vbig{font-size:clamp(30px,3.6vw,48px);font-weight:900;letter-spacing:-.04em;margin-top:6px}
+.cs-vs{font-size:13px;opacity:.85}
+.cs-row{display:grid;grid-template-columns:78px 1fr 40px;gap:8px;align-items:center;font-size:12.5px;margin-top:9px}
+.cs-row .t{height:10px;border-radius:10px;background:rgba(255,255,255,.22);position:relative}
+.cs-row .t i{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:#fff}
+.cs-row .t u{position:absolute;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.9);left:58.3%}
+.cs-row.low .t i{background:#ff5c7a}
+.cs-row b{text-align:right}
+.cs-row.fam .t i.i{background:#7dd3fc}.cs-row.fam .t i.n{background:#f9a8d4}
+.cs-mid{position:absolute;left:50%;top:50%;width:min(30vw,400px);transform:translate(-50%,-50%);text-align:center;opacity:0;z-index:2}
+.cs-kind{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--c1)}
+.cs-who{font-size:14px;color:var(--mute);margin-top:4px}
+.cs-mid h3{font-size:clamp(30px,4vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1.05;margin:6px 0 12px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cs-mid p{color:#d8dbef;font-size:15.5px;line-height:1.5}
+.cs-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+.cs-chips span{font-size:12.5px;font-weight:600;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:4px 11px;color:#e6e8f5}
+.cs-chips .pos{border-color:rgba(52,211,153,.6);color:#a7f3d0}.cs-chips .neg{border-color:rgba(255,92,122,.6);color:#fecdd3}
+.cs-chips .i{border-color:rgba(56,189,248,.55);color:#bae6fd;background:rgba(56,189,248,.1)}.cs-chips .n{border-color:rgba(255,79,216,.55);color:#fbcfe8;background:rgba(255,79,216,.08)}
+.cs-chips small{opacity:.7}
+.cs-end{max-width:1180px;margin:0 auto;padding:30px 22px 0;text-align:center;color:var(--mute)}
+@media (max-width:820px){
+  .cs-frame{height:auto;min-height:0;aspect-ratio:3/4;border-radius:28px}
+  .cs-txt{left:24px;right:24px;bottom:28px}.cs-dots{left:24px;top:24px}.cs-skip{right:18px;top:16px}
+  .cs-viz{right:50%;top:30%;width:52%;transform:translate(50%,-50%)}
+  .cs-half{width:40vw;height:30vh;margin:0;top:calc(100px + 2vh);left:calc(50% - 40vw - 6px)}
+  .cs-half.r{left:calc(50% + 6px)}
+  .cs-in{padding:14px}.cs-row{grid-template-columns:52px 1fr 32px;font-size:10.5px;margin-top:6px}.cs-vbig{font-size:22px}.cs-vs,.cs-vl{font-size:10.5px}
+  .cs-mid{top:auto;bottom:6vh;width:90vw;transform:translate(-50%,0)}
+}
+@media (prefers-reduced-motion:reduce){
+  .ccm-r,.cs-pill,.cs-frame{opacity:1!important;transform:none!important;transition:none!important}
+  .cs-st{height:auto}.cs-stage{position:relative;height:auto;min-height:100vh}
+  .cs-scene.on .cs-bg,.cs-dots i.on b{animation:none}
+}
+html[data-look=new][data-theme=light] .cs-pill{background:#fff;color:var(--ink);border-color:var(--line2)}
+html[data-look=new][data-theme=light] :is(.cs-pill.glow,.cs-pill:hover){background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box}
+html[data-look=new][data-theme=light] .cs-mid p{color:var(--ink)}html[data-look=new][data-theme=light] .cs-chips span{color:var(--ink);border-color:var(--line2);background:#fff}
+html[data-look=new][data-theme=light] .cs-chips .pos{color:var(--pos);border-color:var(--pos)}html[data-look=new][data-theme=light] .cs-chips .neg{color:var(--neg);border-color:var(--neg)}
+</style>
+<link rel="stylesheet" href="look.css"></head>
 <body>
 <nav class="gnav" aria-label="Command centre sections"><div class="in"><a class="brand" href="https://bhanzudashboard.github.io/businesscommandcenter/" target="_top">Business Command Centre</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/kra.html" target="_top">Daily KRA</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/team.html" target="_top">Team</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/predict.html" target="_top" aria-current="page">Predictive</a><a href="https://bhanzudashboard.github.io/businesscommandcenter/pulse.html" target="_top">Revenue Pulse</a></div></nav>
 <div class="lnav" id="lnav" hidden><div class="in"><span class="t">Predictive</span><div class="ltabs" role="tablist" aria-label="Predictive views" id="ltabs"></div></div></div>
@@ -722,5 +806,162 @@ addEventListener('hashchange', () => { const h = (location.hash || '').slice(1) 
 boot();
 </script>
 
+<script>
+/* ══ Command Centre motion layer (shared). CCM.init() once; CCM.story(el, model) draws the month story;
+   CCM.reveal() lets new panels rise in. Everything respects reduced motion. ══ */
+(function () {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pc = (x, d = 0) => x == null || !isFinite(x) ? '—' : (x * 100).toFixed(d) + '%';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), seg = (p, a, b) => clamp((p - a) / (b - a));
+  const ease = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  function stars() {
+    const c = document.createElement('canvas'); c.id = 'ccmStars'; document.body.prepend(c); const x = c.getContext('2d');
+    let W, H, S = [], sy = 0; const dpr = Math.min(2, devicePixelRatio || 1);
+    function size() { W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      S = Array.from({ length: Math.round(W * H / 5200) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + .2, p: Math.random() * 6.28, s: .4 + Math.random() * 1.4, d: Math.random() * .25 + .05 })); if (RM) draw(0); }
+    function draw(t) { x.fillStyle = '#05060d'; x.fillRect(0, 0, W, H);
+      const g = x.createRadialGradient(W * .8, -H * .1, 0, W * .8, -H * .1, H * 1.1); g.addColorStop(0, 'rgba(124,92,255,.16)'); g.addColorStop(1, 'rgba(124,92,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(255,255,255,.045)'; for (let gx = 12; gx < W; gx += 24) for (let gy = 12 - (sy * .1) % 24; gy < H; gy += 24) x.fillRect(gx, gy, 1, 1);
+      for (const s of S) { x.globalAlpha = .35 + .65 * (Math.sin(t / 1000 * s.s + s.p) * .5 + .5); x.fillStyle = '#fff'; x.beginPath(); x.arc(s.x, (s.y - sy * s.d + H * 10) % H, s.r, 0, 6.29); x.fill(); }
+      x.globalAlpha = 1; }
+    size(); addEventListener('resize', size); addEventListener('scroll', () => { sy = scrollY; if (RM) draw(0); }, { passive: true });
+    if (!RM) (function loop(t) { if (!document.hidden) draw(t || 0); requestAnimationFrame(loop); })(0);
+  }
+  function cursor() {
+    if (matchMedia('(hover: none)').matches) return;
+    const c = document.createElement('div'); c.id = 'ccmCur'; document.body.appendChild(c); let tx = -50, ty = -50, cx = -50, cy = -50;
+    addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; c.classList.toggle('big', !!(e.target.closest && e.target.closest('a,button,select,input,.cs-pill'))); });
+    (function loop() { cx += (tx - cx) * .22; cy += (ty - cy) * .22; c.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(loop); })();
+  }
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ccm-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+  function reveal(root) { (root || document).querySelectorAll('.panel:not(.ccm-r)').forEach(p => { if (RM || !io) return; p.classList.add('ccm-r'); io.observe(p); }); }
+  function countUp(el, to, fmt, dur = 1400, delay = 0) {
+    if (RM) { el.textContent = fmt(to); return; } const id = (el._cu = (el._cu || 0) + 1); el.textContent = fmt(0);
+    setTimeout(() => { let t0; (function step(t) { if (el._cu !== id) return; t0 = t0 || t; const k = Math.min(1, (t - t0) / dur); el.textContent = fmt(k < 1 ? to * (1 - Math.pow(1 - k, 4)) : to); if (k < 1) requestAnimationFrame(step); })(performance.now()); }, delay);
+  }
+
+  /* ── the month story ── */
+  const BG = ['radial-gradient(120% 90% at 85% 10%,#7c5cff 0%,#2a1b6e 40%,#0b0d1a 75%)', 'radial-gradient(120% 90% at 15% 0%,#0ea5e9 0%,#0b3a63 45%,#0b0d1a 80%)', 'radial-gradient(120% 90% at 80% 100%,#ff4fd8 0%,#5b1453 45%,#0b0d1a 80%)', 'radial-gradient(120% 90% at 30% 100%,#22c55e 0%,#0f4a33 45%,#0b0d1a 80%)'];
+  const TH = [['#7c5cff', '#38bdf8'], ['#ff4fd8', '#7c5cff'], ['#0ea5e9', '#22c55e'], ['#f97316', '#ff4fd8'], ['#22c55e', '#0ea5e9'], ['#e11d48', '#f59e0b'], ['#6366f1', '#ec4899'], ['#14b8a6', '#6366f1'], ['#f59e0b', '#ef4444']];
+  const rate = (a, b) => b ? a / b : null;
+  function ring(v, v2) { const R = 120, C = 2 * Math.PI * R;
+    return `<svg viewBox="0 0 300 300" width="100%" height="100%" role="img" aria-label="${pc(v)} of target so far, forecast ${pc(v2)}"><circle cx="150" cy="150" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="22"/>
+    <circle cx="150" cy="150" r="${R}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="22" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C * (1 - clamp(v2 || 0))}" transform="rotate(-90 150 150)" stroke-linecap="round"/>
+    <circle cx="150" cy="150" r="${R}" fill="none" stroke="#fff" stroke-width="22" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-to="${C * (1 - clamp(v || 0))}" transform="rotate(-90 150 150)" stroke-linecap="round"/>
+    <text x="150" y="146" text-anchor="middle" fill="#fff" style="font-size:40px;font-weight:900">${pc(v)}</text><text x="150" y="176" text-anchor="middle" fill="rgba(255,255,255,.72)" style="font-size:14px">of target · forecast ${pc(v2)}</text></svg>`; }
+  function famRows(e) { const i = rate(e.uI, e.dI), n = rate(e.uN, e.dN), w = x => Math.min(100, (x || 0) / .6 * 100);
+    return `<div class="cs-row fam"><span>Indian</span><span class="t"><i class="i" style="width:${w(i)}%"></i><u title="35% target"></u></span><b>${pc(i)}</b></div><div class="cs-row fam"><span>Non-Indian</span><span class="t"><i class="n" style="width:${w(n)}%"></i><u title="35% target"></u></span><b>${pc(n)}</b></div>`; }
+  function famChips(e) { if (!e || (!e.dI && !e.dN)) return '';
+    return `<span class="i">Indian ${pc(rate(e.uI, e.dI))} <small>of ${Math.round(e.dI)}</small></span><span class="n">Non-Indian ${pc(rate(e.uN, e.dN))} <small>of ${Math.round(e.dN)}</small></span>`; }
+  /* a measure: { kind:'RP units'|'OTP revenue', v, tg, fc, need, fmt } */
+  function hero(el, scenes, skipTo) {
+    el.innerHTML = `<div class="cs-frame" role="region" aria-label="This month at a glance"><div class="cs-dots"></div>${skipTo ? '<button class="cs-skip" type="button">Skip to the numbers</button>' : ''}</div>`;
+    const fr = el.firstChild, dots = fr.querySelector('.cs-dots');
+    scenes.forEach((s, i) => { fr.insertAdjacentHTML('beforeend', `<div class="cs-scene" aria-hidden="${i ? 'true' : 'false'}"><div class="cs-bg" style="background:${BG[i % BG.length]}"></div><div class="cs-txt"><div class="cs-k">${E(s.k)}</div><div class="cs-big"><span class="bn">${E(s.fmt(s.big))}</span></div><div class="cs-s">${E(s.s)}</div></div><div class="cs-viz">${s.viz || ''}</div></div>`); dots.insertAdjacentHTML('beforeend', '<i><b></b></i>'); });
+    if (skipTo) fr.querySelector('.cs-skip').onclick = () => { const t = document.querySelector(skipTo); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 100, behavior: RM ? 'auto' : 'smooth' }); };
+    const sc = fr.querySelectorAll('.cs-scene'), ds = dots.querySelectorAll('i'); let cur = -1;
+    function show(i) { sc.forEach((s, j) => { s.classList.toggle('on', j === i); s.setAttribute('aria-hidden', j === i ? 'false' : 'true'); }); ds.forEach((d, j) => { d.classList.remove('on'); void d.offsetWidth; d.classList.toggle('on', j === i); });
+      countUp(sc[i].querySelector('.bn'), scenes[i].big, scenes[i].fmt, 1600, 200);
+      sc[i].querySelectorAll('[data-to]').forEach(c => { c.style.transition = 'none'; c.style.strokeDashoffset = RM ? c.dataset.to : c.getAttribute('stroke-dasharray'); void c.getBoundingClientRect(); if (!RM) { c.style.transition = 'stroke-dashoffset 1.8s cubic-bezier(.16,1,.3,1) .3s'; c.style.strokeDashoffset = c.dataset.to; } }); cur = i; }
+    requestAnimationFrame(() => fr.classList.add('in')); show(0);
+    clearInterval(el._t); if (!RM && scenes.length > 1) el._t = setInterval(() => { if (!document.body.contains(fr)) return clearInterval(el._t); show((cur + 1) % scenes.length); }, 6000);
+  }
+  function storyHtml(i, o) {
+    const [a, b] = TH[i % TH.length], m = o.m, hit = m.tg ? m.v / m.tg : null, fh = m.tg ? m.fc / m.tg : null;
+    const left = `<div class="cs-in" style="background:radial-gradient(130% 100% at 0% 0%,${a},${b} 70%,#0b0d1a)"><div class="cs-vl">${E(m.kind)} · ${E(o.month)}</div><div class="cs-vbig">${E(m.fmt(m.v))}${m.tg ? `<span style="font-size:.4em;opacity:.75"> / ${E(m.fmt(m.tg))}</span>` : ''}</div><div class="cs-vs">${m.tg ? `Forecast ${E(m.fmt(m.fc))} · needs ${E(m.fmt(m.need))} a night` : 'No target set'}</div>
+      ${m.tg ? `<svg viewBox="0 0 200 110" style="position:absolute;left:26px;bottom:24px;width:calc(100% - 52px)" aria-hidden="true"><path d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="16" stroke-linecap="round"/><path d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100, fh * 100)} 100"/><path d="M10 100 A90 90 0 0 1 190 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(100, hit * 100)} 100"/></svg>` : ''}</div>`;
+    const rows = o.rows.slice(0, 6).map(r => `<div class="cs-row${r.dc != null && r.dc < .28 ? ' low' : ''}"><span>${E(r.n)}</span><span class="t"><i style="width:${Math.min(100, (r.dc || 0) / .6 * 100)}%"></i><u title="35% target"></u></span><b>${pc(r.dc)}</b></div>`).join('');
+    const right = `<div class="cs-in" style="background:radial-gradient(130% 100% at 100% 100%,${b},${a} 70%,#0b0d1a)"><div class="cs-vl">${E(o.rowsTitle)}</div>${rows || `<div class="cs-vs" style="margin-top:10px">${E(o.empty || 'Too few demos yet to compare.')}</div>`}<div class="cs-vl" style="margin-top:16px">By family</div>${famRows(o.eth || {})}</div>`;
+    const chips = (hit != null ? `<span class="${hit >= .7 ? 'pos' : 'neg'}">${pc(hit)} of ${E(m.kind)} target</span>` : '') + (o.also ? `<span>${E(o.also)}</span>` : '') + `<span>${Math.round(o.dem || 0).toLocaleString('en-IN')} demos</span><span class="${o.dc >= .35 ? 'pos' : 'neg'}">DC2E ${pc(o.dc, 1)}</span>` + famChips(o.eth);
+    return `<section class="cs-st" id="${E(o.key)}" aria-label="${E(o.title)}"><div class="cs-stage"><div class="cs-half l">${left}</div><div class="cs-half r">${right}</div>
+      <div class="cs-mid"><div class="cs-kind">${E(o.kind)}</div><div class="cs-who">${E(o.sub)}</div><h3>${E(o.title)}</h3><p>${E(o.take || '')}</p><div class="cs-chips">${chips}</div></div></div></section>`;
+  }
+  let ST = [];
+  function frame() {
+    const vh = innerHeight, wide = innerWidth > 820;
+    ST.forEach(st => { const r = st.getBoundingClientRect(); if (r.bottom < -vh || r.top > vh * 2) return; const p = clamp(-r.top / Math.max(1, r.height - vh));
+      const l = st.querySelector('.cs-half.l'), rr = st.querySelector('.cs-half.r'), mid = st.querySelector('.cs-mid');
+      if (RM) { l.style.opacity = rr.style.opacity = mid.style.opacity = 1; return; }
+      const rise = ease(seg(p, 0, .26)), split = eio(seg(p, .2, .5)), out = eio(seg(p, .8, 1));
+      const y = (1 - rise) * vh * .7 - out * vh * .85, sc = .72 + .28 * rise - .12 * split, dx = wide ? split * Math.min(innerWidth * .3, 420) : 0, ry = split * (wide ? 28 : 14), rz = split * 5, rx = out * 18;
+      l.style.transform = `translate3d(${-dx}px,${y - split * 20}px,0) rotateY(${ry}deg) rotateZ(${-rz}deg) rotateX(${rx}deg) scale(${sc})`;
+      rr.style.transform = `translate3d(${dx}px,${y + split * 20}px,0) rotateY(${-ry}deg) rotateZ(${rz}deg) rotateX(${rx}deg) scale(${sc})`;
+      l.style.opacity = rr.style.opacity = String(clamp(rise * 1.4) * (1 - out * .9));
+      const mt = ease(seg(p, .32, .54)); mid.style.opacity = String(mt * (1 - out));
+      mid.style.transform = wide ? `translate(-50%,calc(-50% + ${(1 - mt) * 40 - out * 120}px)) scale(${.9 + .1 * mt})` : `translate(-50%,${(1 - mt) * 30 - out * 80}px)`; });
+  }
+  addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true }); addEventListener('resize', frame);
+  let PG = 0; if (!RM) setInterval(() => { const ps = document.querySelectorAll('.cs-pill'); if (!ps.length) return; ps.forEach(x => x.classList.remove('glow')); ps[PG % ps.length].classList.add('glow'); PG++; }, 1600);
+  /* model: { hero:[{k,big,fmt,s,viz}], pillsTitle, pillsSub, pills:[{n,sub,to}], stories:[{key,kind,sub,title,take,m,rowsTitle,rows,eth,dem,dc,also}], month, closing, skipTo } */
+  function story(el, M) {
+    el.innerHTML = `<div class="cs-hero"></div>${M.pills.length ? `<div class="cs-sect"><h2>${E(M.pillsTitle)}</h2><p>${E(M.pillsSub)}</p><div class="cs-pills">${M.pills.map((p, i) => `<a class="cs-pill" href="#${E(p.to)}" style="transition-delay:${Math.min(i, 14) * 50}ms">#${E(p.n.split(' ').slice(0, 2).join('-').toUpperCase())}<small>${E(p.sub)}</small></a>`).join('')}</div></div>` : ''}
+      ${M.stories.map((s, i) => storyHtml(i, Object.assign({ month: M.month }, s))).join('')}${M.closing ? `<p class="cs-end">${E(M.closing)}</p>` : ''}`;
+    hero(el.querySelector('.cs-hero'), M.hero, M.skipTo);
+    el.querySelectorAll('.cs-pill').forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY + innerHeight * .9, behavior: RM ? 'auto' : 'smooth' }); });
+    requestAnimationFrame(() => el.querySelectorAll('.cs-pill').forEach(x => x.classList.add('in')));
+    ST = [...document.querySelectorAll('.cs-st')]; frame();
+  }
+  window.CCM = { init() { if (this._on) return; this._on = true; cursor(); }, story, reveal, ring, famRows, rate, pc };
+})();
+
+</script>
+<script>
+/* ══ Predictive: the month story above Today's view (Super admin: the floor, then each BM; a BM: their own teams) ══ */
+(function () {
+  const first = n => String(n || '').split(' ')[0];
+  const fam = a => a ? { dI: a.smDI || 0, uI: a.smUI || 0, dN: a.smDN || 0, uN: a.smUN || 0 } : {};
+  const allOtp = bmId => { const t = D.tls.filter(x => x.bm === bmId); return t.length > 0 && t.every(x => x.team === 'OTP'); };
+  function measure(x, otp) { const o = otp ? x.otp : x.rp;
+    return { kind: otp ? 'OTP revenue' : 'RP units', v: o.mtd || 0, tg: o.target || 0, fc: o.fc || 0, need: o.needPerNight || 0, fmt: otp ? L : u0 }; }
+  const also = (x, otp) => otp ? (x.rp.mtd ? 'also ' + u0(x.rp.mtd) + ' RP units' : '') : (x.otp.mtd ? 'also ' + L(x.otp.mtd) + ' OTP' : '');
+  const card = (lv, id) => (((D.look || {})[lv] || {})[id] || [])[0] || {};
+  function heroScenes(label, x, a, otp) {
+    const m = measure(x, otp), dc = CCM.rate(a.smU, a.smD), e = fam(a), out = [];
+    out.push({ k: label + ' · ' + m.kind + ' so far', big: m.v, fmt: m.fmt, s: m.tg ? `At this pace about ${m.fmt(m.fc)} of ${m.fmt(m.tg)} by month-end. ${D.nightsLeft} nights left; the target needs ${m.fmt(m.need)} a night.` : 'No target set for this month.', viz: m.tg ? CCM.ring(m.v / m.tg, m.fc / m.tg) : '' });
+    if (!otp && x.otp && x.otp.target) out.push({ k: label + ' · OTP revenue so far', big: x.otp.mtd, fmt: L, s: `About ${L(x.otp.fc)} of ${L(x.otp.target)} by month-end at this pace.`, viz: CCM.ring(x.otp.mtd / x.otp.target, x.otp.fc / x.otp.target) });
+    out.push({ k: label + ' · demos done', big: a.dem || 0, fmt: u0, s: `${u0(a.u)} units from them so far this month.`, viz: '' });
+    out.push({ k: label + ' · same-month DC2E', big: (dc || 0) * 100, fmt: z => z.toFixed(1) + '%', s: `${u0(a.smU)} units from ${u0(a.smD)} same-month demos, against a 35% target.`,
+      viz: `<div style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 6px;color:#fff">${CCM.famRows(e)}<div style="font-size:13px;opacity:.75;margin-top:12px">Indian ${u0(e.dI)} demos · Non-Indian ${u0(e.dN)} demos</div></div>` });
+    return out;
+  }
+  function tlStory(t) { const a = (D.ana.tl || {})[t.id] || {}, otp = t.team === 'OTP';
+    const rows = Object.entries(D.ana.sm || {}).filter(([, s]) => s.tl === t.id && s.smD >= 3).map(([, s]) => ({ n: first(s.n), dc: CCM.rate(s.smU, s.smD) })).sort((x, y) => y.dc - x.dc);
+    return { key: 'cs-' + t.id.replace(/[^a-z0-9]/gi, '-'), kind: 'TEAM', sub: nameOf(t.bm) + ' · ' + t.team + ' team', title: t.n, take: card('tl', t.id).t, m: measure(t, otp), also: also(t, otp),
+      rowsTitle: 'Same-month DC2E by person', rows, empty: 'Too few demos yet this month to compare people.', eth: fam(a), dem: a.dem, dc: CCM.rate(a.smU, a.smD) }; }
+  function bmStory(b) { const a = (D.ana.bm || {})[b.id] || {}, otp = allOtp(b.id);
+    const rows = D.tls.filter(t => t.bm === b.id).map(t => { const x = (D.ana.tl || {})[t.id] || {}; return { n: first(t.n), dc: CCM.rate(x.smU, x.smD) }; }).sort((x, y) => y.dc - x.dc);
+    return { key: 'cs-' + b.id.replace(/[^a-z0-9]/gi, '-'), kind: 'BM', sub: D.tls.filter(t => t.bm === b.id).length + ' teams', title: b.n, take: card('bm', b.id).t, m: measure(b, otp), also: also(b, otp),
+      rowsTitle: 'Same-month DC2E by team', rows, eth: fam(a), dem: a.dem, dc: CCM.rate(a.smU, a.smD) }; }
+  const pillOf = (x, otp, to, a) => ({ n: x.n, to, sub: (otp ? L(x.otp.mtd) + ' of ' + L(x.otp.target) + ' OTP' : u0(x.rp.mtd) + ' of ' + u0(x.rp.target) + ' RP') + ' · DC2E ' + CCM.pc(CCM.rate((a || {}).smU, (a || {}).smD), 1) });
+  function model() {
+    const A = D.ana || {}, month = String(D.monthName || '').split(' ')[0];
+    if (S.bm === 'floor') {
+      const fa = A.floor || ((A.trend || {}).month || []).slice(-1)[0] || {}, stories = D.bms.map(bmStory);
+      return { month, skipTo: '#app', hero: heroScenes('The floor', D.floor, fa, false), pillsTitle: 'The BMs', pillsSub: 'Each BM this month. One lights up in turn; click to jump to their story. Pick a BM above the numbers to see their teams.',
+        pills: D.bms.map(b => { const s = stories.find(z => z.title === b.n); return pillOf(b, allOtp(b.id), s.key, (A.bm || {})[b.id]); }), stories,
+        closing: 'Below: today’s view of the numbers.' };
+    }
+    const b = D.bms.find(x => x.id === S.bm); if (!b) return null;
+    const tls = D.tls.filter(t => t.bm === b.id), stories = [bmStory(b)].concat(tls.map(tlStory));
+    return { month, skipTo: '#app', hero: heroScenes(first(b.n) + '’s teams', b, (A.bm || {})[b.id] || {}, allOtp(b.id)), pillsTitle: 'Your teams', pillsSub: 'Each team lead this month. Click to jump to their story.',
+      pills: tls.map(t => pillOf(t, t.team === 'OTP', stories.find(z => z.title === t.n).key, (A.tl || {})[t.id])), stories, closing: 'Below: today’s view of the numbers.' };
+  }
+  let KEY = null;
+  function sync() {
+    let el = document.getElementById('ccmStory');
+    if (!el) { el = document.createElement('div'); el.id = 'ccmStory'; const app = document.getElementById('app'); app.parentNode.insertBefore(el, app); }
+    const on = !!(D && D.ana && S.tab === 'outlook'); el.hidden = !on;
+    if (on && KEY !== S.bm) { const M = model(); if (M) { KEY = S.bm; try { CCM.story(el, M); } catch (e) { console.error('Month story:', e); el.hidden = true; } } else el.hidden = true; }
+    CCM.reveal(document.getElementById('app'));
+  }
+  const _render = render;
+  render = function () { _render.apply(this, arguments); if (window.LOOK && LOOK.on()) try { CCM.init(); sync(); } catch (e) { console.error(e); } };
+  const go = () => { if (D) try { CCM.init(); sync(); } catch (e) { console.error(e); } };   // the page may have drawn before this script loaded
+  if (window.LOOK && LOOK.on()) go(); else addEventListener('look:on', go);
+})();
+
+</script>
 </body>
 </html>
