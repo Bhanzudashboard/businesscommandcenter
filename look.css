@@ -1,0 +1,95 @@
+/* ══ Command Centre look, shared by every page. Nothing here applies until look.js puts data-look on <html>
+   (midnight, 1 Jan 2027 IST). data-theme is always set with it. Home keeps its old look: data-look="home". ══ */
+#lkTg{position:sticky;right:0;margin-left:auto;align-self:center;flex:none;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 10px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:#1b2436;color:#fff;font:600 12.5px/1 'Inter',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#lkTg svg{width:15px;height:15px;flex:none}#lkTg:hover{border-color:rgba(255,255,255,.6)}
+.apptabs #lkTg,.bcc-apptabs #lkTg{margin-bottom:6px;align-self:flex-start}
+html[data-look=new][data-theme=light] .gnav #lkTg{background:#fff;color:#17152e;border-color:#cbc6e4}
+
+/* ── colours: dark ── */
+html[data-look=new][data-theme=dark]{
+  --paper:#05060d;--surface:#10121f;--raised:#181b2b;--line:#262a3e;--line2:#3b4060;--ink:#f3f4fb;--mute:#a9adc6;--dim:#8488a4;
+  --accent:#9a8cff;--accent-soft:#1f1b40;--accent-line:#4b41a0;--pos:#34d399;--pos-bg:#0c2a22;--warn:#fbbf24;--warn-bg:#2e240c;--neg:#ff7a92;--neg-bg:#351522;
+  --off:#b3bad6;--off-bg:#1b1f33;--leave:#d0a5ff;--leave-bg:#291b40;--wfh:#fbbf24;--wfh-bg:#2e240c;--strip:#05060d;--strip-ink:#b7bbd4;--strip-on:#10121f;
+  --ctx:#4a4d66;--fc:#4b3fa6;--shadow:none;
+  --bg:#05060d;--panel:#10121f;--panel2:#181b2b;--txt:#f3f4fb;--mut:#a9adc6;--accent-s:#1f1b40;--accent-d:#b9afff;--grn:#34d399;--grn-bg:#0c2a22;--red:#ff7a92;--red-bg:#351522;--amb:#fbbf24;--amb-bg:#2e240c;
+  --mkt:#2dd4bf;--conv:#8b7bff;--ats:#c4b5fd;--total:#fb7185;--ahead:#34d399;
+  --c1:#38bdf8;--c2:#7c5cff;--c3:#ff4fd8;--btn:linear-gradient(90deg,#2563eb,#7c3aed,#c026d3);--grad:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));--ease:cubic-bezier(.16,1,.3,1);--glass:rgba(9,10,20,.86);--lkbg:#05060d;color-scheme:dark}
+/* ── colours: light ── */
+html[data-look=new][data-theme=light]{
+  --paper:#f3f2fb;--surface:#ffffff;--raised:#f8f7fe;--line:#e2dff2;--line2:#cbc6e4;--ink:#17152e;--mute:#5d5979;--dim:#7d7998;
+  --accent:#5b3fe0;--accent-soft:#ece8ff;--accent-line:#c0b4fb;--pos:#0b7a50;--pos-bg:#dff5ea;--warn:#96590a;--warn-bg:#fdefd3;--neg:#c02648;--neg-bg:#fde5ea;
+  --off:#4f5378;--off-bg:#e9e9f5;--leave:#7a3fc0;--leave-bg:#f2e8fd;--wfh:#8a5a00;--wfh-bg:#fdf1d8;--strip:#17152e;--strip-ink:#c4c0de;--strip-on:#fff;
+  --ctx:#c3bfd9;--fc:#c0b4fb;--shadow:0 1px 2px rgba(40,30,100,.05),0 14px 34px -22px rgba(60,40,160,.35);
+  --bg:#f3f2fb;--panel:#ffffff;--panel2:#f8f7fe;--txt:#17152e;--mut:#5d5979;--accent-s:#ece8ff;--accent-d:#4329bd;--grn:#0b7a50;--grn-bg:#dff5ea;--red:#c02648;--red-bg:#fde5ea;--amb:#96590a;--amb-bg:#fdefd3;
+  --c1:#0369a1;--c2:#5b3fe0;--c3:#b81d8f;--btn:linear-gradient(90deg,#2563eb,#7c3aed,#c026d3);--grad:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));--ease:cubic-bezier(.16,1,.3,1);--glass:rgba(255,255,255,.9);--lkbg:#f3f2fb;color-scheme:light}
+html[data-look=new]{background:var(--lkbg)}
+html[data-look=new] body{background:transparent!important;color:var(--ink)}
+#lkStars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+
+/* ── shared shapes: Team and Daily KRA ── */
+html[data-look=new] .apptabs{background:#05060d;border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-look=new][data-theme=light] .apptabs{background:#17152e}
+html[data-look=new] .apptabs a.on{background:var(--btn);color:#fff}
+html[data-look=new] header{background:var(--glass)}
+html[data-look=new] .mast h1{font-size:30px;font-weight:800;letter-spacing:-.035em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;padding-bottom:2px}
+html[data-look=new] .vtab.on{border-bottom-color:transparent;box-shadow:inset 0 -3px 0 var(--accent)}
+html[data-look=new] .panel{border-radius:22px}
+html[data-look=new] .kpi{border-radius:18px}
+html[data-look=new] .btn{border-radius:99px}
+html[data-look=new] .btn-p,html[data-look=new] .btn-p:hover,html[data-look=new] .segs button.on{background:var(--btn);border-color:transparent;color:#fff}
+html[data-look=new] .btn-p:hover{filter:brightness(1.1)}
+html[data-look=new][data-theme=dark] :is(.btn-go,.btn-go:hover){background:#047857;border-color:#047857;color:#fff}
+html[data-look=new] .modal{border-radius:22px}
+html[data-look=new] select,html[data-look=new] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-look=new] textarea{background-color:var(--raised)!important;border-color:var(--line2)!important;color:var(--ink)!important}
+
+/* ── Predictive and Revenue Pulse ── */
+html[data-look=new] .gnav{background:var(--glass)!important;border-bottom:1px solid var(--line)}
+html[data-look=new] .gnav a{color:var(--ink)}
+html[data-look=new] .gnav a.brand{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-look=new] .lnav{background:var(--glass)!important;border-color:var(--line)!important}
+html[data-look=new] .ltabs button[aria-selected=true],html[data-look=new] .tabs button.on,html[data-look=new] .chips button.on,html[data-look=new] .btn.pri,html[data-look=new] .btn.primary,html[data-look=new] .chip.on.on,html[data-look=new] .seg button.on{background:var(--btn)!important;color:#fff!important;border-color:transparent!important}
+html[data-look=new] .chip.on.on::before{background:#fff;border-color:#fff;box-shadow:none}
+html[data-look=new] .ctl{background:var(--glass)}
+html[data-look=new] .sec{border:1px solid var(--line)}
+html[data-look=new] .wrap>h1,html[data-look=new] .ph .kick{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;width:max-content;max-width:100%}
+html[data-look=new] .tip{background:#0f101e!important;color:#fff!important}
+
+/* places where a page has a fixed colour written in it: dark needs its own */
+html[data-look=new][data-theme=dark] .big.go{background:#047857}html[data-look=new][data-theme=dark] .big.wfh{background:#8f5300}html[data-look=new][data-theme=dark] .big.brk{background:#a34a08}html[data-look=new][data-theme=dark] .big.stop{background:#be123c}
+html[data-look=new][data-theme=dark] .apptabs .pend{background:#be123c}
+html[data-look=new][data-theme=dark] :is(.sec,.card,.wrap) :is(th,.tw,.note,.d,.r),html[data-look=new][data-theme=dark] :is(.sbar,.gate,.tw,.wrap .note){background:var(--panel2)}
+html[data-look=new][data-theme=dark] #app .tw table,html[data-look=new][data-theme=dark] #app .tw :is(td,tr){background-color:transparent}
+html[data-look=new][data-theme=dark] :is([fill="#1d1d1f"],[fill="#1D1D1F"]){fill:var(--txt)}
+html[data-look=new][data-theme=dark] :is([stroke="#fff"],[stroke="#FFF"]){stroke:var(--panel)}
+html[data-look=new][data-theme=dark] :is([fill="#8A94A8"],[fill="#5F6B82"]){fill:var(--mut)}html[data-look=new][data-theme=dark] :is([stroke="#EDF0F5"],[stroke="#CBD3E1"]){stroke:var(--line2)}html[data-look=new][data-theme=light] [fill="#8A94A8"]{fill:var(--mut)}
+html[data-look=new] .sbar div{color:#14122a!important}
+html[data-look=home][data-theme=dark] :is(.btn-p,.sg.on){background:#1d6fb8;border-color:#1d6fb8;color:#fff}
+html[data-look=home][data-theme=dark] :is(.b-t,.hc-b){background:#26384a}html[data-look=home][data-theme=dark] :is(.sync-warn,.t-noise){background:#1a2633}html[data-look=home][data-theme=dark] .note p{color:var(--ink)}
+
+/* a tab you click rises in; background refreshes never move anything */
+.lk-go{animation:lkgo .5s cubic-bezier(.16,1,.3,1)}
+@keyframes lkgo{from{opacity:0;transform:translateY(22px)}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.55s}
+
+/* ── Home: the old look, plus a dark version for those who choose it ── */
+html[data-look=home][data-theme=dark]{--paper:#0b131b;--surface:#111b25;--raised:#15212d;--line:#223241;--line2:#2e4254;--ink:#e4edf5;--mute:#93a8bb;--dim:#7f95a8;--accent:#62a8e8;--accent-soft:#122a40;--accent-line:#285680;--pos:#4cc395;--pos-bg:#0e2a20;--warn:#e2a654;--warn-bg:#2d2313;--neg:#ee7e70;--neg-bg:#341b18;--shadow:none;color-scheme:dark}
+html[data-look=home][data-theme=dark] body{background:var(--paper)}
+html[data-look=home][data-theme=dark] :is(code,.nav.on){color:#9fd0f8}
+
+/* ── Happy New Year ── */
+#lkNY{position:fixed;inset:0;z-index:9990;pointer-events:none;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(90% 80% at 50% 40%,rgba(30,18,80,.93),rgba(4,5,14,.96));opacity:0;transition:opacity .7s}
+#lkNY.in{opacity:1}
+#lkNY canvas{position:absolute;inset:0;width:100%;height:100%}
+#lkNY .m{position:relative;padding:24px}
+#lkNY .y{font:800 clamp(92px,21vw,250px)/.9 'Bricolage Grotesque','Inter',system-ui,sans-serif;letter-spacing:-.06em;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f9a8d4,#fde68a);-webkit-background-clip:text;background-clip:text;color:transparent;padding:0 .06em .06em}
+#lkNY h2{font:700 clamp(28px,5vw,58px)/1.1 'Bricolage Grotesque','Inter',system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 6px;color:#fff}
+#lkNY p{font:400 clamp(15px,1.6vw,19px)/1.5 'Inter',system-ui,sans-serif;color:#dcd9f5;max-width:560px;margin:14px auto 0;text-wrap:balance}
+#lkNY button{pointer-events:auto;margin-top:24px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;border-radius:99px;padding:11px 24px;font:600 14.5px 'Inter',system-ui,sans-serif;cursor:pointer}
+#lkNY button:hover{background:rgba(255,255,255,.24)}
+#lkNY.in .y{animation:lky 1.1s cubic-bezier(.16,1,.3,1)}
+@keyframes lky{from{transform:scale(.55) translateY(50px);opacity:0}}
+/* someone is typing or has a form open: a small card that covers nothing they need */
+#lkNY.mini{inset:auto 18px 18px auto;border-radius:22px;width:min(360px,calc(100vw - 36px));box-shadow:0 24px 70px -20px rgba(80,50,200,.8);overflow:hidden}
+#lkNY.mini .m{padding:20px 22px}#lkNY.mini .y{font-size:64px}#lkNY.mini h2{font-size:22px}#lkNY.mini p{font-size:13.5px;margin-top:6px}#lkNY.mini button{margin-top:12px;padding:7px 16px;font-size:13px}
+@media (prefers-reduced-motion:reduce){.lk-go,#lkNY.in .y{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media (max-width:640px){#lkTg span{display:none}#lkTg{padding:0 9px;height:34px;min-width:36px;justify-content:center;box-shadow:-14px 0 14px 8px #0b0d18}html[data-look=new][data-theme=light] .gnav #lkTg{box-shadow:-14px 0 14px 8px #fff}html[data-look=new] .mast h1{font-size:25px}}
