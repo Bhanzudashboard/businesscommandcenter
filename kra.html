@@ -449,27 +449,27 @@ const CFG = {
   BACKDATE_DAYS: 15,             // week off / leave can be marked this far back
   AHEAD_DAYS: 60,
   START: '2026-10-01',           // sample history starts here
-  SENDER: 'budhaditya.chakraborty@expinfi.com',
+  SENDER: 'sender@example.com',
   URL: 'https://bhanzudashboard.github.io/businesscommandcenter/kra.html',
   VERIFY_MIN: 0.8, AUDITS: 2, VOC: 2, SEG_MIN: 30
 };
 const MGRS = {
-  akash: { name: 'Akash Tripathi', email: 'akash.tripathi@expinfi.com' },
-  mahadevan: { name: 'Mahadevan K', email: 'mahadevan.k@expinfi.com' },
-  vikash: { name: 'Vikash Sharma', email: 'vikash.sharma@expinfi.com' },
-  abhishek: { name: 'Abhishek Das', email: 'abhishek.das@expinfi.com' }
+  bm1: { name: 'BM One', email: 'bm1@example.com' },
+  bm2: { name: 'BM Two', email: 'bm2@example.com' },
+  bm3: { name: 'BM Three', email: 'bm3@example.com' },
+  bm4: { name: 'BM Four', email: 'bm4@example.com' }
 };
-const ADMIN = { name: 'Budhaditya Chakraborty', email: CFG.SENDER };
+const ADMIN = { name: 'Super admin', email: CFG.SENDER };
 const TLS = [
-  { id: 'prabhu', name: 'Prabhu G', email: 'prabhu.g_4923@expinfi.com', mgr: 'akash' },
-  { id: 'naeem', name: 'Naeem Bhat', email: 'naeem.bhat_6024@expinfi.com', mgr: 'akash' },
-  { id: 'uday', name: 'Uday Kumar', email: 'kumar.uday_6224@expinfi.com', mgr: 'akash' },
-  { id: 'deepali', name: 'Deepali', email: 'deepali_4923@expinfi.com', mgr: 'mahadevan' },
-  { id: 'satyam', name: 'Satyam Anand', email: 'satyam.anand_5024@expinfi.com', mgr: 'mahadevan' },
-  { id: 'pranesh', name: 'Pranesh Srinivasan', email: 'pranesh.srinivasan_10725@expinfi.com', mgr: 'vikash' },
-  { id: 'ishan', name: 'Ishan Rout', email: 'ishan.rout@expinfi.com', mgr: 'vikash' },
-  { id: 'umar', name: 'Umar Reyaz', email: 'umar.reyaz_6824@expinfi.com', mgr: 'abhishek' },
-  { id: 'prathuin', name: 'Prathuin Prakash', email: 'prathuin.prakash_15325@expinfi.com', mgr: 'abhishek' }
+  { id: 'tl1', name: 'Team lead 1', email: 'tl1@example.com', mgr: 'bm1' },
+  { id: 'tl2', name: 'Team lead 2', email: 'tl2@example.com', mgr: 'bm1' },
+  { id: 'tl3', name: 'Team lead 3', email: 'tl3@example.com', mgr: 'bm1' },
+  { id: 'tl4', name: 'Team lead 4', email: 'tl4@example.com', mgr: 'bm2' },
+  { id: 'tl5', name: 'Team lead 5', email: 'tl5@example.com', mgr: 'bm2' },
+  { id: 'tl6', name: 'Team lead 6', email: 'tl6@example.com', mgr: 'bm3' },
+  { id: 'tl7', name: 'Team lead 7', email: 'tl7@example.com', mgr: 'bm3' },
+  { id: 'tl8', name: 'Team lead 8', email: 'tl8@example.com', mgr: 'bm4' },
+  { id: 'tl9', name: 'Team lead 9', email: 'tl9@example.com', mgr: 'bm4' }
 ];
 const TL = id => TLS.find(t => t.id === id);
 
@@ -511,7 +511,7 @@ const weekStart = k => addDays(k, -((dow(k) + 6) % 7));   // Monday
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
-const ADVISORS = {"prabhu":["Prathviraj Patil","Sagar Gowda","Shreepad Labshetwar","Lakshya Kashyap","Anup Sivasankaran","Dhanush Reddys","Aman Raina","Theeksha B","Meenakshi R","Abdullah Rasheed","Syed Rahaman","Vishal Pujari"],"naeem":["Adrija Das","Rahul Manwatkar","Koushik Js","Ananya Halder","Varun Kumar","Pratham Prakash","Abel Mathew","Sanjay K","Pupalu Vishalnaidu","Lakshmi S","Gokul S"],"uday":["Robinson A","Ayan Borah","Varun Yalla","Kavya Suresh","Aman Jha","Pranav E","Naseer Ahmed","Jeshika Gupta"],"deepali":["Steffin Francis","Kumari Saloni","Sheikmohammed Suhel","Reek Chakraborty","Tanima Sarkar","Sneha Jha","Aniruddha Polley","Shyaam Elango","K Nithya","Kartik Chauhan","Jashwanth Pilla","Rehan Ahmed"],"satyam":["Marina Seena","Sahil Poon","Aaradhya Jargar","Shouvik Mukherjee","Kumar Aryan","Abhay Gupta","Maryam Shafi","Suprith Sangala","Avula Yeswanth","Hitha Hr","Karthick Selvaraj","Amith Sharma"],"pranesh":["Shubham Jha","Anakha Muralidharan","Keerthana Konada","Tannu K","Vinayak Shinde","Prashanthraddi Ajjanavar","Carolin Roy","Shabeer Ahmed","Himasree Bhattacharya","Karthikeyan G","Manoj S"],"ishan":["Shwetha Singh","Sampath Kumar","Pooja Behuria","Hari Krishna","Hemaswitha Nunna","Kiran H","Syed Usman","Anjali B","Abhishek Dhawan","Rohit Kumar","Abdul Baasit"],"umar":["Prashant Uppadhya","Anchal Bishnoi","Muhammed B","Anuradha Bera","Chethan V"],"prathuin":["Abhishek Mukherjee","Vishal N","Deon Dsouza"]};
+const ADVISORS = {"tl1":["Advisor 1","Advisor 2","Advisor 3","Advisor 4","Advisor 5","Advisor 6","Advisor 7","Advisor 8","Advisor 9","Advisor 10","Advisor 11","Advisor 12"],"tl2":["Advisor 13","Advisor 14","Advisor 15","Advisor 16","Advisor 17","Advisor 18","Advisor 19","Advisor 20","Advisor 21","Advisor 22","Advisor 23"],"tl3":["Advisor 24","Advisor 25","Advisor 26","Advisor 27","Advisor 28","Advisor 29","Advisor 30","Advisor 31"],"tl4":["Advisor 32","Advisor 33","Advisor 34","Advisor 35","Advisor 36","Advisor 37","Advisor 38","Advisor 39","Advisor 40","Advisor 41","Advisor 42","Advisor 43"],"tl5":["Advisor 44","Advisor 45","Advisor 46","Advisor 47","Advisor 48","Advisor 49","Advisor 50","Advisor 51","Advisor 52","Advisor 53","Advisor 54","Advisor 55"],"tl6":["Advisor 56","Advisor 57","Advisor 58","Advisor 59","Advisor 60","Advisor 61","Advisor 62","Advisor 63","Advisor 64","Advisor 65","Advisor 66"],"tl7":["Advisor 67","Advisor 68","Advisor 69","Advisor 70","Advisor 71","Advisor 72","Advisor 73","Advisor 74","Advisor 75","Advisor 76","Advisor 77"],"tl8":["Advisor 78","Advisor 79","Advisor 80","Advisor 81","Advisor 82"],"tl9":["Advisor 83","Advisor 84","Advisor 85"]};
 /* stage and grade lists match the values in the command centre's own feed */
 const STAGES = ['AD-WIP', 'AD Attempted', 'AD Positive', 'AD May Buy Later', 'AD Reactivation', 'AD Reattempt', 'Demo Completed', 'Payment Link Sent', 'Partial Payment / Downpayment', 'Closed Won', 'AD Not Interested', 'Not Qualified', 'RP - Missed', 'RP - Dropped', 'Future Prospect'];
 const GRADES = ['UKG', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
@@ -573,7 +573,7 @@ function seed() {
     }
   });
   /* tonight's board: a realistic mid-morning mix */
-  const plan = { prabhu: 'blank', naeem: 'sub', uday: 'draft', deepali: 'blank', satyam: 'blank', pranesh: 'sub', ishan: 'blank', umar: 'off', prathuin: 'sub' };
+  const plan = { tl1: 'blank', tl2: 'sub', tl3: 'draft', tl4: 'blank', tl5: 'blank', tl6: 'sub', tl7: 'blank', tl8: 'off', tl9: 'sub' };
   TLS.forEach((t, i) => {
     const p = plan[t.id], d = DB.days[t.id];
     if (p === 'sub') d[os] = { kra: genKRA(r, i, t.id), submittedAt: Math.min(Date.now() - ri(r, 10, 200) * 60000, deadline(os) - 60000) };
@@ -583,8 +583,8 @@ function seed() {
   });
   /* one backdated leave that reversed an LOP, to show the flow */
   let rk = addDays(os, -6);
-  while (DB.days.ishan[rk] && DB.days.ishan[rk].off) rk = addDays(rk, -1);
-  DB.days.ishan[rk] = { off: 'leave', reason: 'Fever; informed Vikash on call', markedAt: deadline(rk) + 2 * DAY, reversed: true, lopMailedAt: deadline(rk) + 60000 };
+  while (DB.days.tl7[rk] && DB.days.tl7[rk].off) rk = addDays(rk, -1);
+  DB.days.tl7[rk] = { off: 'leave', reason: 'Fever; informed the BM on call', markedAt: deadline(rk) + 2 * DAY, reversed: true, lopMailedAt: deadline(rk) + 60000 };
   /* mail log for recent LOPs */
   for (let k = addDays(os, -8); k < os; k = addDays(k, 1))
     TLS.forEach(t => {
@@ -681,7 +681,7 @@ function mailReminder(t, k) {
 </script>
 <script>
 /* ════════════════ state ════════════════ */
-const S = { seen: new Set(), as: 'tl:prabhu', view: 'day', step: 0, editing: false, errs: new Set(), calMonth: null, sel: new Set(), mgr: 'akash', mailSel: 0, showErr: false };
+const S = { seen: new Set(), as: 'tl:tl1', view: 'day', step: 0, editing: false, errs: new Set(), calMonth: null, sel: new Set(), mgr: 'bm1', mailSel: 0, showErr: false };
 const role = () => S.as.split(':')[0];
 const meId = () => S.as.split(':')[1];
 const me = () => TL(meId());
@@ -1439,4 +1439,5 @@ $('asUser').innerHTML = `<optgroup label="Team leads">${TLS.map(t => `<option va
   <optgroup label="Admin"><option value="admin:bc">${esc(ADMIN.name)}</option></optgroup>`;
 if (IS_LIVE) { document.querySelector('.proto').style.display = 'none'; liveBoot(); } else { seed(); render(); }
 </script>
+
 </body></html>
